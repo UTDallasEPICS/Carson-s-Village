@@ -10,6 +10,7 @@ import {
   UserIcon,
   CurrencyDollarIcon,
   ChartBarIcon,
+  TableCellsIcon,
 } from '@heroicons/vue/24/outline'
 
 const { data } = await authClient.useSession(useFetch)
@@ -91,6 +92,13 @@ const items = computed<NavItem[]>(() => {
       icon: ChartBarIcon,
       show: isAdvocateAdmin.value,
       active: path == '/FamilyReports',
+    },
+    {
+      to: '/DonationSummary',
+      label: 'Donation Summary',
+      icon: TableCellsIcon,
+      show: isAdvocateAdmin.value,
+      active: path == '/DonationSummary',
     },
   ].filter((item) => item.show !== false)
 })

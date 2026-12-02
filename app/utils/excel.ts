@@ -124,12 +124,7 @@ function writeSumRow(
   if (wroteFormula) workbook.calcProperties.fullCalcOnLoad = true
 }
 
-function buildExcelWorkbook(
-  ExcelJS: ExcelJSModule,
-  sheet: ExcelSheet,
-  sumKeys: string[],
-): Workbook {
-  const workbook = new ExcelJS.Workbook()
+function addWorksheet(workbook: Workbook, sheet: ExcelSheet, sumKeys: string[]): void {
   const worksheet = workbook.addWorksheet(excelSheetName(sheet.sheetName))
   worksheet.columns = sheet.columns.map((column) => {
     const definition: { header: string, key: string, width?: number } = {
@@ -148,6 +143,15 @@ function buildExcelWorkbook(
   }
 
   if (sumKeys.length > 0) writeSumRow(workbook, worksheet, sheet, sumKeys)
+}
+
+function buildExcelWorkbook(
+  ExcelJS: ExcelJSModule,
+  sheet: ExcelSheet,
+  sumKeys: string[],
+): Workbook {
+  const workbook = new ExcelJS.Workbook()
+  addWorksheet(workbook, sheet, sumKeys)
   return workbook
 }
 
@@ -180,4 +184,37 @@ export async function downloadExcelSheet(sheet: ExcelSheet): Promise<void> {
   const workbook = buildExcelWorkbook(ExcelJS, sheet, sumKeys)
   const buffer = await workbook.xlsx.writeBuffer()
   downloadBuffer(buffer, excelFilename(sheet.filename))
+}
+
+/**
+ * Build one workbook with one worksheet per sheet and start a download.
+ * Call from a click handler or other client-only code. SSR throws.
+ */
+export async function downloadExcelWorkbook(filename: string, sheets: readonly ExcelSheet[]): Promise<void> {
+  if (sheets.length === 0) {
+    throw new Error('downloadExcelWorkbook needs at least one sheet')
+  }
+  for (const sheet of sheets) {
+    if (sheet.columns.length === 0) {
+      throw new Error('downloadExcelWorkbook needs at least one column')
+    }
+  }
+  const seen = new Set<string>()
+  for (const sheet of sheets) {
+    const name = excelSheetName(sheet.sheetName)
+    if (seen.has(name)) {
+      throw new Error(`downloadExcelWorkbook duplicate sheet name "${name}"`)
+    }
+    seen.add(name)
+  }
+  const sumKeys = sheets.map((sheet) => uniqueSumKeys(sheet))
+  if (import.meta.client === false) {
+    throw new Error('downloadExcelWorkbook only runs in the browser')
+  }
+
+  const ExcelJS = await loadExcelJS()
+  const workbook = new ExcelJS.Workbook()
+  sheets.forEach((sheet, index) => addWorksheet(workbook, sheet, sumKeys[index] ?? []))
+  const buffer = await workbook.xlsx.writeBuffer()
+  downloadBuffer(buffer, excelFilename(filename))
 }
