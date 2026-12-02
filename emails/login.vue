@@ -77,7 +77,7 @@ const previewText = "Your secure login code for Carson's Village is inside."
             <Section class="content-padding" style="padding: 40px 20px 20px 20px; text-align: center;">
                 <Img 
                     :src="logoUrl" 
-                    alt="Company Logo" 
+                    alt="Carson's Village" 
                     width="150" 
                     style="display: block; max-width: 150px; margin: 0 auto;" 
                 />

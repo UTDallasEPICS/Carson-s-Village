@@ -1,14 +1,14 @@
 import LoginTemplate from '~~/emails/login.vue';
 import { render } from '@vue-email/render';
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2"
+import { loginEmailBase } from './loginEmailBase'
 
 const sesClient = new SESv2Client({ region: "us-east-2" });
-const runtime = useRuntimeConfig();
-
-const url = runtime.BETTER_AUTH_URL;
 const subject = "Here's your login passcode";
 
 export async function sendLogin(email: String, otp: String): void  {
+  const runtime = useRuntimeConfig();
+  const url = loginEmailBase(runtime.BASEURL, process.env.BETTER_AUTH_URL);
 
   const html = await render(LoginTemplate, {
     otp,
