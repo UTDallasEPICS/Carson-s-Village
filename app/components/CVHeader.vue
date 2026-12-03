@@ -3,6 +3,7 @@ import { authClient } from '~/utils/auth-client';
 
 const { data } = await authClient.useSession(useFetch);
 const user = computed(() => data.value?.user)
+const accountReady = ref(false)
 
 const searchQuery = ref('');
 const route = useRoute()
@@ -18,7 +19,10 @@ function onDocClick(event: MouseEvent) {
   }
 }
 
-onMounted(() => document.addEventListener('click', onDocClick))
+onMounted(() => {
+  accountReady.value = true
+  document.addEventListener('click', onDocClick)
+})
 onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 const resourceSubmenus = [
@@ -63,7 +67,6 @@ async function handleLogout() {
 </script>
 
 <template>
-  <ClientOnly>
     <header class="cv-header w-full bg-white">
       <!-- Compact top bar (live site ~58px; we use ~36px) -->
       <div class="cv-top-bar flex items-center justify-between gap-3 px-4 sm:px-6 bg-blue-999 text-white h-9">
@@ -108,7 +111,7 @@ async function handleLogout() {
             CONTACT US
           </a>
           <button
-            v-if="user"
+            v-if="accountReady && user"
             type="button"
             class="cv-top-btn"
             @click.prevent="handleLogout"
@@ -250,7 +253,6 @@ async function handleLogout() {
         </DropdownMenu>
       </nav>
     </header>
-  </ClientOnly>
 </template>
 
 <style scoped>
