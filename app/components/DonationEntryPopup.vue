@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { Page, PageDonation } from '@/types.d.ts'
+import { XMarkIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps({
     displayDonationPopup: {
@@ -57,28 +58,31 @@ watch(() => props.displayDonationPopup, (isOpen) => {
 <template>
   <div
     v-if="props.displayDonationPopup"
-    class="flex z-10 items-center justify-center fixed inset-0 bg-black/70 p-4"
+    class="flex z-50 items-center justify-center fixed inset-0 bg-black/70 p-4"
     @click.self="$emit('update:displayDonationPopup', false)"
   >
-    <div class="m-0 w-full max-w-3xl place-content-center overflow-y-auto rounded-lg bg-white font-poppins shadow-lg max-h-[90vh] sm:py-3">
-      <div class="relative">
-        <button
-          class="absolute top-2.5 right-2.5 z-10 flex items-center justify-center text-gray-600 hover:text-gray-800 font-light text-2xl w-[60px] h-[60px] rounded-full"
-          @click="$emit('update:displayDonationPopup', false)"
-        >
-          x
-        </button>
-      </div>
+    <div class="relative m-0 w-full max-w-3xl place-content-center overflow-y-auto rounded-lg bg-white font-poppins shadow-lg max-h-[90vh] sm:py-3">
+      <button
+        type="button"
+        class="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        aria-label="Close"
+        @click="$emit('update:displayDonationPopup', false)"
+      >
+        <XMarkIcon
+          class="h-6 w-6"
+          aria-hidden="true"
+        />
+      </button>
       <div
         v-if="props.donation_goal_provided"
-        class="text-md text-center ml-4 my-3 sm:text-xl sm:my-6 tracking-[0.35px] font-semibold text-[#646464]"
+        class="text-md text-center mx-4 my-3 sm:text-xl sm:my-6 tracking-[0.35px] font-semibold text-[#646464]"
       >
         {{ donationFormat(props.amount_raised) + " raised of " + donationFormat(props.donation_goal) + " goal" }}
       </div>
       <div class="py-4" />
       <div
         v-if="props.donation_goal_provided"
-        class="progress-bar overflow-hidden ml-4 h-7 rounded-full bg-[#b5b5b5]"
+        class="progress-bar overflow-hidden mx-4 h-7 rounded-full bg-[#b5b5b5]"
       >
         <CVProgress
           :model-bar-width="donated_percentage"
