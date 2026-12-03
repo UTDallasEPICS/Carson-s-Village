@@ -1,14 +1,14 @@
 import InviteTemplate from '~~/emails/invite.vue';
 import { render } from '@vue-email/render';
 import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2"
+import { emailPublicOrigin } from './emailPublicOrigin'
 
 const sesClient = new SESv2Client({ region: "us-east-2" });
-const runtime = useRuntimeConfig();
-
-const url = runtime.BETTER_AUTH_URL;
 const subject = "You're Invited to Carson's Village";
 
 export async function sendInvite(email: String, name: String): void  {
+  const runtime = useRuntimeConfig();
+  const url = emailPublicOrigin();
 
   const html = await render(InviteTemplate, {
     name,
