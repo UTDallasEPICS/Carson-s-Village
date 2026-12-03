@@ -148,6 +148,12 @@ if( (isAuthorized.value as boolean) == true )
       >
         {{ showDeactivated ? "Show active users" : "Show deactivated users" }}
       </button>
+      <NuxtLink
+        to="/UserActivity"
+        class="text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+      >
+        Activity report
+      </NuxtLink>
       <p
         v-if="actionError"
         class="text-red-600 text-sm"
