@@ -134,7 +134,6 @@ export async function downloadFamilyReport(
       filename,
       sheetName: 'Detail',
       columns: [
-        { header: 'Family', key: 'familyName', width: 24 },
         { header: 'Page Name', key: 'pageName', width: 24 },
         { header: 'Advocate', key: 'advocateName', width: 20 },
         { header: 'Goal Met', key: 'goalMet', width: 16 },
@@ -143,11 +142,8 @@ export async function downloadFamilyReport(
         { header: 'Donated ($)', key: 'donated', width: 14 },
         { header: 'Goal', key: 'goal', width: 16 },
         { header: 'Goal Date', key: 'goalDate', width: 14 },
-        { header: 'Duration', key: 'duration', width: 14 },
-        { header: 'Status', key: 'status', width: 12 },
       ],
       rows: detail.map((page) => ({
-        familyName: (page.familyName ?? '').trim(),
         pageName: `${page.page_first_name ?? ''} ${page.page_last_name ?? ''}`.trim(),
         advocateName: (page.name ?? '').trim(),
         goalMet: familyReportGoalMet(page),
@@ -156,8 +152,6 @@ export async function downloadFamilyReport(
         donated: (Number(page.amount_raised) || 0) / 100,
         goal: donationGoalFormat(page.donation_goal),
         goalDate: toExcelDate(page.deadline),
-        duration: page.duration ?? '',
-        status: page.status ?? '',
       })),
       sumColumns: ['donationCount', 'donated'],
     },
