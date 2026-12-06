@@ -1,6 +1,6 @@
 import type { PageDonation } from '../../types.d.ts'
-import { dateFormat } from './index'
-import { downloadExcelSheet } from './excel'
+import { dateFormat, donationGoalFormat } from './index'
+import { downloadExcelSheet, downloadExcelWorkbook } from './excel'
 
 function reportFilenameDate(date = new Date()): string {
   const formatted = dateFormat(date.toString(), true).replaceAll('/', '-')
@@ -64,7 +64,7 @@ export async function downloadDonationReport(
   })
 }
 
-type FamilyReportPage = {
+export type FamilyReportPage = {
   donation_goal?: number | string | null
   amount_raised?: number | string | null
   deadline?: string | Date | null
@@ -75,44 +75,85 @@ type FamilyReportPage = {
   page_last_name?: string | null
   /** Advocate full name, copied from User.name. */
   name?: string | null
+  familyName?: string | null
+  donationCount?: number | null
+  status?: string | null
+  duration?: string | null
 }
 
-function reportDollars(cents: unknown): string {
-  const value = Number(cents)
-  if (!Number.isFinite(value)) return '0.00'
-  return (value / 100).toFixed(2)
+/** Goal Met cell: No Goal, the met date, Not Met, or In Progress. */
+export function familyReportGoalMet(page: FamilyReportPage): string {
+  const goalCents = Number(page.donation_goal) || 0
+  if (goalCents <= 0) return 'No Goal'
+  if (page.goal_met_date) return dateFormat(String(page.goal_met_date), true)
+  const deadline = page.deadline ? new Date(page.deadline).getTime() : Number.NaN
+  const failed = String(page.donation_status ?? '').toLowerCase() === 'failed'
+  if (failed || (Number.isFinite(deadline) && deadline < Date.now())) return 'Not Met'
+  return 'In Progress'
 }
 
-/** Download the advocate family report. Amounts are dollars. */
+/** Download the advocate family report. Summary is one row per family. Detail is one row per page. */
 export async function downloadFamilyReport(
   pages: readonly FamilyReportPage[] | null | undefined,
   familyName: string,
 ): Promise<void> {
-  await downloadExcelSheet({
-    filename: `family_report_${familyName}_${reportFilenameDate()}`,
-    sheetName: 'Family Reports',
-    columns: [
-      { header: 'Page Name', key: 'pageName', width: 15  },
-      { header: 'Advocate Name', key: 'advocateName', width: 15  },
-      { header: 'Start Date', key: 'startDate', width: 14 },
-      { header: 'Deadline', key: 'deadline', width: 14 },
-      { header: 'Amount Raised', key: 'amountRaised', width: 15 },
-      { header: 'Donation Goal', key: 'donationGoal', width: 15 },
-      { header: 'Donation Status', key: 'donationStatus', width: 15 },
-      { header: 'Goal Met Date', key: 'goalMetDate', width: 14 },
-    ],
-    rows: (pages ?? []).filter((page) => page != null).map((page) => {
-      const goalCents = Number(page.donation_goal) || 0
-      return {
+  const detail = (pages ?? []).filter((page) => page != null)
+  const byFamily = new Map<string, { familyName: string, pageCount: number, donationCount: number, donatedCents: number, goalCents: number }>()
+  for (const page of detail) {
+    const name = (page.familyName ?? '').trim() || 'Family'
+    const current = byFamily.get(name) ?? { familyName: name, pageCount: 0, donationCount: 0, donatedCents: 0, goalCents: 0 }
+    current.pageCount += 1
+    current.donationCount += Number(page.donationCount) || 0
+    current.donatedCents += Number(page.amount_raised) || 0
+    current.goalCents += Number(page.donation_goal) || 0
+    byFamily.set(name, current)
+  }
+  const summary = [...byFamily.values()].sort((a, b) => a.familyName.localeCompare(b.familyName, undefined, { sensitivity: 'base' }))
+  const filename = `family_report_${familyName}_${reportFilenameDate()}`
+  await downloadExcelWorkbook(filename, [
+    {
+      filename,
+      sheetName: 'Summary',
+      columns: [
+        { header: 'Family', key: 'familyName', width: 24 },
+        { header: 'Pages', key: 'pageCount', width: 12 },
+        { header: 'Donations', key: 'donationCount', width: 14 },
+        { header: 'Total donated ($)', key: 'totalDonated', width: 18 },
+        { header: 'Goal', key: 'goal', width: 16 },
+      ],
+      rows: summary.map((family) => ({
+        familyName: family.familyName,
+        pageCount: family.pageCount,
+        donationCount: family.donationCount,
+        totalDonated: family.donatedCents / 100,
+        goal: donationGoalFormat(family.goalCents),
+      })),
+      sumColumns: ['pageCount', 'donationCount', 'totalDonated'],
+    },
+    {
+      filename,
+      sheetName: 'Detail',
+      columns: [
+        { header: 'Page Name', key: 'pageName', width: 24 },
+        { header: 'Advocate', key: 'advocateName', width: 20 },
+        { header: 'Goal Met', key: 'goalMet', width: 16 },
+        { header: 'Start Date', key: 'startDate', width: 14 },
+        { header: 'Donations', key: 'donationCount', width: 14 },
+        { header: 'Donated ($)', key: 'donated', width: 14 },
+        { header: 'Goal', key: 'goal', width: 16 },
+        { header: 'Goal Date', key: 'goalDate', width: 14 },
+      ],
+      rows: detail.map((page) => ({
         pageName: `${page.page_first_name ?? ''} ${page.page_last_name ?? ''}`.trim(),
         advocateName: (page.name ?? '').trim(),
+        goalMet: familyReportGoalMet(page),
         startDate: toExcelDate(page.start_date),
-        deadline: toExcelDate(page.deadline),
-        amountRaised: reportDollars(page.amount_raised),
-        donationGoal: goalCents > 0 ? reportDollars(goalCents) : 'No Goal',
-        donationStatus: goalCents > 0 ? (page.donation_status ?? '') : 'No Goal',
-        goalMetDate: goalCents > 0 ? toExcelDate(page.goal_met_date) : 'No Goal',
-      }
-    }),
-  })
+        donationCount: Number(page.donationCount) || 0,
+        donated: (Number(page.amount_raised) || 0) / 100,
+        goal: donationGoalFormat(page.donation_goal),
+        goalDate: toExcelDate(page.deadline),
+      })),
+      sumColumns: ['donationCount', 'donated'],
+    },
+  ])
 }
