@@ -1,8 +1,7 @@
 <script setup lang='ts'>
   // todo: add number of family family pages an advocate is responsible, total amount raised by the families an advocate is responsible for
   //import { Family } from '@prisma/client'; 
-  import type { Family, User } from '@/types.d.ts'
-  import type { Page } from '~~/prisma/generated/models'
+  import type { Family } from '@/types.d.ts'
   import {
     Listbox,
     ListboxButton,
@@ -14,7 +13,7 @@
   } from '@headlessui/vue'
   import { FunnelIcon } from '@heroicons/vue/24/outline'
   import { authClient } from '~/utils/auth-client';
-  import { downloadFamilyReport } from '~/utils/reports';
+  import { downloadFamilyReport, familyReportGoalMet, type FamilyReportPage } from '~/utils/reports';
 
   const { data } = await authClient.useSession(useFetch);
   const user = computed(() => data.value?.user || null)
@@ -44,8 +43,41 @@
     return name || 'family'
   })
   const families = ref<Family[]>([]);
-  const familyPages = ref<Partial<Page[]>>([])
   const familiesRaw = ref<Family[]>([])
+  const summaryOpen = ref(false)
+  const { data: donationSummary } = await useFetch('/api/donationSummary', {
+    headers: useRequestHeaders(['cookie']),
+  })
+  const donationCountByPage = computed(() => {
+    const counts = new Map<string, number>()
+    for (const page of donationSummary.value?.pages ?? []) counts.set(page.pageId, page.donationCount)
+    return counts
+  })
+  const selectionPages = computed(() => {
+    const rows: FamilyReportPage[] = []
+    for (const family of familiesRaw.value ?? []) {
+      for (const page of family.Pages ?? []) {
+        rows.push({
+          ...page,
+          familyName: family.family_name,
+          name: family.AdvocateResponsible?.name,
+          donationCount: donationCountByPage.value.get(page.id) ?? 0,
+        })
+      }
+    }
+    return rows
+  })
+  const selectionStats = computed(() => {
+    let donationCount = 0
+    let donatedCents = 0
+    let goalCents = 0
+    for (const page of selectionPages.value) {
+      donationCount += Number(page.donationCount) || 0
+      donatedCents += Number(page.amount_raised) || 0
+      goalCents += Number(page.donation_goal) || 0
+    }
+    return { pageCount: selectionPages.value.length, donationCount, donatedCents, goalCents }
+  })
   const currentPage = ref(0);
   const totalLength = ref(0)
   const pageFilter = ref('active')
@@ -54,77 +86,12 @@
   const endDate = new Date();
   const startDate = new Date(new Date().setDate(endDate.getDate() - 31));
   
-  const listOfTags = ref(["donation_goal", "amount_raised", "deadline", "donation_status", "duration", "start_date", "goal_met_date", "page_first_name", "page_last_name", "first_name", "middle_name", "last_name"])
-  // computed variable used as a key for each element of the table so that the striping of the table re-renders when the table is resized.
-  const listOfTagsLen = computed(() => listOfTags.value?.length)
   const rowCountOptions = [20, 50, 100]
   const dimensions = ref(20)
-  const columnOptions = [
-    { key: 'duration', label: 'Duration' },
-    { key: 'goal_met', label: 'Goal Met' },
-    { key: 'goal_met_date', label: 'Goal Met Date' },
-    { key: 'start_date', label: 'Start Date' },
-    { key: 'donated', label: 'Amount Donated' },
-    { key: 'goal_date', label: 'Goal Date' },
-    { key: 'donation_goal', label: 'Donation Goal' },
-  ] as const
   const date_ranged = ref(false)
   const date = ref([startDate, endDate])
   date.value = [startDate, endDate]
   const date_field = ref("start_date")
-  type DisplayReport = {
-    duration: boolean,
-    goal_date: boolean,
-    goal_met: boolean,
-    goal_met_date: boolean,
-    donated: boolean,
-    donation_goal: boolean,
-    start_date: boolean,
-  }
-
-  const display = ref<DisplayReport>({
-    duration: true,
-    goal_met: true,
-    goal_met_date: true,
-    goal_date: true,
-    start_date: true,
-    donated: true,
-    donation_goal: true
-  })
-
-  // todo: improve performance (we do not want to rebuild the list everytime).
-  // selects the list of tags to show in the report
-  watch(display, () => {
-    listOfTags.value = []
-    if(display.value.donation_goal) {
-      listOfTags.value.push("donation_goal")
-    }
-    if(display.value.donated) {
-      listOfTags.value.push("amount_raised")
-    }
-    if(display.value.goal_date) {
-      listOfTags.value.push("deadline")
-    }
-    if(display.value.goal_met) {
-      listOfTags.value.push("donation_status")
-    }
-    if(display.value.duration) {
-      listOfTags.value.push("duration")
-    }
-    if(display.value.start_date) {
-      listOfTags.value.push("start_date")
-    }
-    if(display.value.goal_met_date) {
-      listOfTags.value.push("goal_met_date")
-    }
-    listOfTags.value.push("page_first_name")
-    listOfTags.value.push("page_last_name")
-    listOfTags.value.push("first_name")
-    listOfTags.value.push("middle_name") 
-    listOfTags.value.push("last_name")
-    console.log(listOfTagsLen.value)
-  },  { deep: true })
-  
   // The next three watches respond to changing the top input, date field, and date range and reload reports accordingly
   watch(dimensions, async() => {
     currentPage.value = 0
@@ -165,10 +132,6 @@
         
         // gathering the family data into an array of family pages and their advocate responsible
         familiesRaw.value = familiesData.value?.all_families as unknown as Family[]
-
-        familyPages.value = []
-        // loading every single family in the database into the report. This has to be different than families because families is paginated and thus lacks records
-        familiesRaw.value?.forEach((family: Family)  => { family.Pages?.forEach((pages) => {familyPages.value.push( { ...pages as unknown as Page[], ...family.AdvocateResponsible as any }) })}) //page_first_name: pages.first_name, page_last_name: pages.last_name
     }
   }
 
@@ -215,6 +178,13 @@
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-4 mr-16">
+          <button
+            type="button"
+            class="text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+            @click="summaryOpen = true"
+          >
+            Summary
+          </button>
           <p class="font-bold">
             Family
           </p>
@@ -276,20 +246,6 @@
                 :teleport="false"
                 @update:model-value="date_ranged = true; currentPage = 0; loadReports()"
               />
-              <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Column filtering
-              </p>
-              <label
-                v-for="option in columnOptions"
-                :key="option.key"
-                class="flex items-center gap-2 py-1 text-sm"
-              >
-                <input
-                  v-model="display[option.key]"
-                  type="checkbox"
-                >
-                {{ option.label }}
-              </label>
             </PopoverPanel>
           </Popover>
         </div>
@@ -298,131 +254,73 @@
         v-if="isAdminAdvocate"
         class="report-scroll mt-[1.25rem]"
       >
-      <table
-        class="w-full border-spacing-[0] border-collapse"
-      >
+      <table class="w-full border-spacing-[0] border-collapse text-center">
         <thead style="color: white;">
           <tr>
-            <th style="padding: 1rem; background-color: #6eabbf; border-radius: 60px 0 0 0; width: 12%;">
+            <th class="bg-[#5aadc2] p-4">
               Page Name
             </th>
-            <th style="padding: 1rem; background-color: #6eabbf; width: 12%;">
+            <th class="bg-[#5aadc2] p-4">
               Advocate
             </th>
-            <th
-              v-if="display.duration"
-              style="padding: 1rem; background-color: #6eabbf; width: 10%;"
-            >
-              Duration
-            </th>
-            <th
-              v-if="display.goal_met"
-              style="padding: 1rem; background-color: #6eabbf; width: 7%;"
-            >
+            <th class="bg-[#5aadc2] p-4">
               Goal Met
             </th>
-            <th
-              v-if="display.goal_met_date"
-              style="padding: 1rem; background-color: #6eabbf; width: 10%;"
-            >
-              Goal Met Date
-            </th>
-            <th
-              v-if="display.start_date"
-              style="padding: 1rem; background-color: #6eabbf; width: 12%;"
-            >
+            <th class="bg-[#5aadc2] p-4">
               Start Date
             </th>
-            <th
-              v-if="display.donated"
-              style="padding: 1rem; background-color: #6eabbf; width: 5%;"
-            >
+            <th class="bg-[#5aadc2] p-4">
+              Donations
+            </th>
+            <th class="bg-[#5aadc2] p-4">
               Donated
             </th>
-            <th
-              v-if="display.donation_goal"
-              style="padding: 1rem; background-color: #6eabbf; width: 5%"
-            >
+            <th class="bg-[#5aadc2] p-4">
               Goal
             </th>
-            <th
-              v-if="display.goal_date"
-              style="padding: 1rem; background-color: #6eabbf; width: 7%"
-            >
+            <th class="bg-[#5aadc2] p-4">
               Goal Date
-            </th>
-            <th style="padding: 1rem; background-color: #6eabbf; border-radius: 0 60px 0 0; width: 9%;">
-              Status
             </th>
           </tr>
         </thead>
         <tbody>
           <tr
-            v-for="(page, i) in (pageFilter === 'all' ? families : families?.filter(page => pageFilter === 'active' ? page.status === 'active' : page.status !== 'active'))"
-            :key="listOfTagsLen"
-            :class="{'bg-gray-200': (i+1) % 2}"
+            v-for="page in (pageFilter === 'all' ? families : families?.filter(page => pageFilter === 'active' ? page.status === 'active' : page.status !== 'active'))"
+            :key="page.id"
           >
-            <td style="text-align: center;">
+            <td class="py-4">
               {{ page.page_first_name + " " + page.page_last_name }}
             </td>
-            <td style="text-align: center;">
+            <td class="py-4">
               <AdvocateName
                 :name="page.Family?.AdvocateResponsible?.name"
                 :is-active="page.Family?.AdvocateResponsible?.isActive"
                 empty-label="No Advocate Assigned"
               />
             </td>
-            <td
-              v-if="display.duration"
-              style="text-align: center;"
-            >
-              {{ page.duration }}
+            <td class="py-4">
+              {{ familyReportGoalMet(page) }}
             </td>
-            <td
-              v-if="display.goal_met"
-              style="text-align: center;"
-            >
-              {{ page.donation_goal > 0 ? page.donation_status : "No Goal" }}
-            </td>
-            <td
-              v-if="display.goal_met_date"
-              style="text-align: center;"
-            >
-              {{ page.donation_goal > 0
-                ? (page.goal_met_date ? dateFormat(page.goal_met_date, true) : "Not Met")
-                : "No Goal" }}
-            </td>
-            <td
-              v-if="display.start_date"
-              style="text-align: center;"
-            >
+            <td class="py-4">
               {{ dateFormat(page.start_date, true) }}
             </td>
-            <td
-              v-if="display.donated"
-              style="text-align: center;"
-            >
+            <td class="py-4">
+              {{ donationCountByPage.get(page.id) ?? 0 }}
+            </td>
+            <td class="py-4">
               {{ donationFormat(page.amount_raised) }}
             </td>
-            <td
-              v-if="display.donation_goal"
-              style="text-align: center;"
-            >
+            <td class="py-4">
               {{ donationGoalFormat(page.donation_goal) }}
             </td>
-            <td
-              v-if="display.goal_date"
-              style="text-align: center;"
-            >
+            <td class="py-4">
               {{ dateFormat(page.deadline, true) }}
-            </td>
-            <td style="text-align: center;">
-              {{ page.status }}
             </td>
           </tr>
         </tbody>
       </table>
       </div>
+      <div class="border rounded-b-xl border-[#5aadc2] w-full bg-[#5aadc2] h-[50px]" />
     </div>
   </div>
   
@@ -432,7 +330,7 @@
       <button
         type="button"
         class="transition text-white font-bold rounded-[100px] duration-300 bg-orange-999 hover:bg-green-600 px-6 py-2 cursor-pointer border-0 bg-orange-999"
-        @click="downloadFamilyReport(familyPages, familyNameForReport)"
+        @click="downloadFamilyReport(selectionPages, familyNameForReport)"
       >
         Download
       </button>
@@ -468,6 +366,39 @@
     </div>
     </div>
     <div />
+  </div>
+  <div
+    v-if="summaryOpen"
+    class="fixed inset-0 z-20 flex items-center justify-center bg-black/70 p-4"
+    @click.self="summaryOpen = false"
+  >
+    <div class="w-full max-w-md rounded-lg bg-white p-6 font-poppins text-center">
+      <h2 class="mb-4 text-xl font-bold">
+        {{ currentFamilyLabel }}
+      </h2>
+      <p
+        v-if="selectionStats.pageCount !== 1"
+        class="py-2"
+      >
+        Page count: {{ selectionStats.pageCount }}
+      </p>
+      <p class="py-2">
+        Donation count: {{ selectionStats.donationCount }}
+      </p>
+      <p class="py-2">
+        Donated amount: {{ donationFormat(selectionStats.donatedCents) }}
+      </p>
+      <p class="py-2">
+        Total goal: {{ donationGoalFormat(selectionStats.goalCents) }}
+      </p>
+      <button
+        type="button"
+        class="mt-4 text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+        @click="summaryOpen = false"
+      >
+        Close
+      </button>
+    </div>
   </div>
 </template>
 
