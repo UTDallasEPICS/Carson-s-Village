@@ -257,7 +257,7 @@
       <table class="w-full border-spacing-[0] border-collapse text-center">
         <thead style="color: white;">
           <tr>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-[#5aadc2] p-4 rounded-tl-xl">
               Page Name
             </th>
             <th class="bg-[#5aadc2] p-4">
@@ -278,7 +278,7 @@
             <th class="bg-[#5aadc2] p-4">
               Goal
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-[#5aadc2] p-4 rounded-tr-xl">
               Goal Date
             </th>
           </tr>
@@ -369,28 +369,25 @@
   </div>
   <div
     v-if="summaryOpen"
-    class="fixed inset-0 z-20 flex items-center justify-center bg-black/70 p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
     @click.self="summaryOpen = false"
   >
-    <div class="w-full max-w-md rounded-lg bg-white p-6 font-poppins text-center">
-      <h2 class="mb-4 text-xl font-bold">
+    <div class="w-full max-w-md rounded-lg bg-white p-6 font-poppins">
+      <h2 class="mb-4 text-center text-xl font-bold">
         {{ currentFamilyLabel }}
       </h2>
-      <p
-        v-if="selectionStats.pageCount !== 1"
-        class="py-2"
-      >
-        Page count: {{ selectionStats.pageCount }}
-      </p>
-      <p class="py-2">
-        Donation count: {{ selectionStats.donationCount }}
-      </p>
-      <p class="py-2">
-        Donated amount: {{ donationFormat(selectionStats.donatedCents) }}
-      </p>
-      <p class="py-2">
-        Total goal: {{ donationGoalFormat(selectionStats.goalCents) }}
-      </p>
+      <dl class="mx-auto grid w-max grid-cols-[max-content_auto] gap-x-8 gap-y-3 text-left [&_dd]:m-0 [&_dt]:m-0">
+        <template v-if="selectionStats.pageCount !== 1">
+          <dt>Page count</dt>
+          <dd>{{ selectionStats.pageCount }}</dd>
+        </template>
+        <dt>Donation count</dt>
+        <dd>{{ selectionStats.donationCount }}</dd>
+        <dt>Donated amount</dt>
+        <dd>{{ donationFormat(selectionStats.donatedCents) }}</dd>
+        <dt>Total goal</dt>
+        <dd>{{ donationGoalFormat(selectionStats.goalCents) }}</dd>
+      </dl>
       <button
         type="button"
         class="mt-4 text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
