@@ -37,7 +37,7 @@ const denied = computed(() => error.value?.statusCode === 401)
         Active users: {{ data.activeUserCount }}
       </p>
 
-      <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden mb-8 text-center">
+      <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden text-center">
         <thead>
           <tr>
             <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
@@ -141,6 +141,7 @@ const denied = computed(() => error.value?.statusCode === 401)
           </template>
         </tbody>
       </table>
+      <div class="border rounded-b-xl border-[#5aadc2] w-full bg-[#5aadc2] h-[50px] mb-8" />
 
       <h2 class="mb-3 text-xl font-poppins font-bold">
         No activity in 180 days
@@ -191,6 +192,10 @@ const denied = computed(() => error.value?.statusCode === 401)
           </tr>
         </tbody>
       </table>
+      <div
+        v-if="data.inactiveCandidates.length > 0"
+        class="border rounded-b-xl border-[#5aadc2] w-full bg-[#5aadc2] h-[50px]"
+      />
     </div>
   </div>
 </template>
