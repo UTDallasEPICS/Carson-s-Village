@@ -37,7 +37,7 @@ const denied = computed(() => error.value?.statusCode === 401)
         Active users: {{ data.activeUserCount }}
       </p>
 
-      <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden mb-8">
+      <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden mb-8 text-center">
         <thead>
           <tr>
             <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
@@ -98,7 +98,7 @@ const denied = computed(() => error.value?.statusCode === 401)
                 </p>
                 <table
                   v-else
-                  class="table-auto w-full border-separate border-spacing-0"
+                  class="table-auto w-full border-separate border-spacing-0 text-center"
                 >
                   <thead>
                     <tr>
@@ -153,7 +153,7 @@ const denied = computed(() => error.value?.statusCode === 401)
       </p>
       <table
         v-else
-        class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden"
+        class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden text-center"
       >
         <thead>
           <tr>
