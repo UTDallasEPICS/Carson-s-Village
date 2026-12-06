@@ -40,22 +40,22 @@ const denied = computed(() => error.value?.statusCode === 401)
       <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden text-center">
         <thead>
           <tr>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Name
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Email
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Active
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Families
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Pages
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Total raised
             </th>
           </tr>
@@ -158,16 +158,16 @@ const denied = computed(() => error.value?.statusCode === 401)
       >
         <thead>
           <tr>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Name
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Email
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Role
             </th>
-            <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
               Last active
             </th>
           </tr>
