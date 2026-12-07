@@ -20,27 +20,32 @@ const user = computed(() => data.value?.user || null)
 
 const isAdvocate = computed(() => user.value?.role == "advocate")
 const isAdmin = computed(() => user.value?.role == 'admin')
+const isFamily = computed(() => user.value?.role === 'family')
+const familyId = user.value?.familyId
+const canLoadAdvocate = isFamily.value && !!familyId && familyId !== '0'
+
+const { data: familyData, status: familyStatus } = await useFetch(
+  `/api/family/${familyId || '0'}`,
+  { immediate: canLoadAdvocate },
+)
+
+const advocate = computed(() => {
+  const record = familyData.value?.AdvocateResponsible
+  if (!record || record.isActive !== true) return null
+  return record
+})
+
+const advocateName = computed(() => advocate.value?.name?.trim() || '')
+const advocateEmail = computed(() => advocate.value?.email?.trim() || '')
+const advocatePhone = computed(() => formatPhoneForDisplay(advocate.value?.phone).trim())
 </script>
 
 <template>
   <div class=" container overflow-hidden mt-4 mx-auto">
     <div
-      v-if="isAdvocate"
-      class="text-white w-full m-0 text-3xl font-poppins font-bold text-center drop-shadow-sm p-10 sm:text-5xl text-shadow-[3px_3px_4px_rgb(0_0_0_/_0.25)] bg-[#5aadc2]"
+      class="text-white w-full m-0 rounded-md bg-[#5aadc2] py-2.5 text-center font-poppins text-lg font-semibold"
     >
-      Advocate Profile
-    </div>
-    <div
-      v-else-if="isAdmin"
-      class="text-white w-full m-0 text-3xl font-poppins font-bold text-center drop-shadow-sm p-10 sm:text-5xl text-shadow-[3px_3px_4px_rgb(0_0_0_/_0.25)] bg-[#5aadc2]"
-    >
-      Admin Profile
-    </div>
-    <div
-      v-else
-      class="text-white w-full m-0 text-3xl font-poppins font-bold text-center drop-shadow-sm p-10 sm:text-5xl text-shadow-[3px_3px_4px_rgb(0_0_0_/_0.25)] bg-[#5aadc2]"
-    >
-      Family Profile
+      User Profile
     </div>
     <div class="flex flex-col justify-start gap-6 sm:grid sm:gap-10 sm:grid-rows-3 sm:grid-cols-2 sm:my-12">
       <TextGrayField class="sm:mx-auto">
@@ -55,6 +60,42 @@ const isAdmin = computed(() => user.value?.role == 'admin')
         Phone:
       </TextGrayField>
       <TextGrayField>{{ formatPhoneForDisplay(user?.phone) }}</TextGrayField>
+    </div>
+    <div v-if="isFamily">
+      <div
+        class="text-white w-full m-0 rounded-md bg-[#5aadc2] py-2.5 text-center font-poppins text-lg font-semibold"
+      >
+        Advocate
+      </div>
+      <div
+        v-if="advocate"
+        class="flex flex-col justify-start gap-6 sm:grid sm:gap-10 sm:grid-cols-2 sm:my-12"
+      >
+        <template v-if="advocateName">
+          <TextGrayField class="sm:mx-auto">
+            Name:
+          </TextGrayField>
+          <TextGrayField>{{ advocateName }}</TextGrayField>
+        </template>
+        <template v-if="advocateEmail">
+          <TextGrayField class="sm:mx-auto">
+            Email:
+          </TextGrayField>
+          <TextGrayField>{{ advocateEmail }}</TextGrayField>
+        </template>
+        <template v-if="advocatePhone">
+          <TextGrayField class="sm:mx-auto">
+            Number:
+          </TextGrayField>
+          <TextGrayField>{{ advocatePhone }}</TextGrayField>
+        </template>
+      </div>
+      <div
+        v-else-if="familyStatus !== 'pending'"
+        class="my-12"
+      >
+        <TextGrayField>No advocate is currently assigned.</TextGrayField>
+      </div>
     </div>
   </div>
   <LinkButton
