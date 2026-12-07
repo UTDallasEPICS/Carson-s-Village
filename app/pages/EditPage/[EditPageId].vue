@@ -27,6 +27,7 @@ import {
     ListboxOption,
 } from '@headlessui/vue'
 import { authClient } from '~/utils/auth-client';
+import { TEXT_LIMITS } from '#shared/utils/textLimits'
 
 const { data } = await authClient.useSession(useFetch);
 const user = computed(() => data.value?.user || null)
@@ -50,10 +51,9 @@ const page = ref<Page>({
     funeral_address: "",
     obituary: "",
     deadline: null,
-    donation_goal: 0,
+    donation_goal: "",
     donation_description: "",
     amount_raised: 0,
-    amount_distributed: 0,
     profileImageCuid: "",
     Images: [], 
     familyCuid: "",
@@ -87,25 +87,6 @@ const page = ref<Page>({
         FamilyDonations: [],
         advocateCuid: ""
     } 
-})
-
-// Adapter that ensures VueDatePicker in range mode updates day_of_birth and day_of_passing when updated by user
-const dateRange = computed({
-  get() {
-    if (page.value.day_of_birth && page.value.day_of_passing) {
-      return [page.value.day_of_birth, page.value.day_of_passing]
-    }
-    return null
-  },
-  set(newValue) {
-    if (newValue && newValue[0] && newValue[1]) {
-      page.value.day_of_birth = newValue[0]
-      page.value.day_of_passing = newValue[1]
-    } else {
-      page.value.day_of_birth = null
-      page.value.day_of_passing = null
-    }
-  }
 })
 
 const isAdvocate = computed(() => user.value?.role == "advocate" || user.value?.role == "admin")
@@ -171,10 +152,13 @@ const getData = async (id: string) => {
   /* 
   * Checking if donation_goal and conversly amount raised is of type number in order to prevent
   * donation_goal and amount_raised from becoming NaN due to applying the donationFormat function to a string. 
+  * Goal of 0 means no goal — show blank so the field reads as optional.
   */
   if (typeof page.value.donation_goal === 'number') {
     page.value.amount_raised = donationFormat(page.value.amount_raised as unknown as number).replace("$", "");
-    page.value.donation_goal = donationFormat(page.value.donation_goal as unknown as number).replace("$", "");
+    page.value.donation_goal = page.value.donation_goal > 0
+      ? donationFormat(page.value.donation_goal as unknown as number).replace("$", "")
+      : "";
   }
   replies.value = page.value?.Reply
 }
@@ -390,6 +374,31 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
       </div>
 
       <!-- Day of Birth - Day of Passing -->
+
+      <div class="py-4 grid sm:grid-cols-3">
+        <CVLabel for="visitation_date">
+          Date of Birth
+        </CVLabel>
+        <div class="mx-9 sm:col-span-2 sm:mr-11">
+          <CVDatepicker
+            id="visitation_date"
+            v-model="page.day_of_birth"
+          />
+        </div>
+      </div>
+      <div class="py-4 grid sm:grid-cols-3">
+        <CVLabel for="visitation_date">
+          Date of Passing
+        </CVLabel>
+        <div class="mx-9 sm:col-span-2 sm:mr-11">
+          <CVDatepicker
+            id="visitation_date"
+            v-model="page.day_of_passing"
+          />
+        </div>
+      </div>
+
+      <!--
       <div class="py-4 grid sm:grid-cols-3">
         <CVLabel for="birth-passing">
           Dates of Life
@@ -404,6 +413,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           />
         </div>
       </div>
+-->
 
       <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
         <CVLegend>Visitation Information</CVLegend>
@@ -451,6 +461,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           <CVTextArea
             id="visitation_description"
             v-model="page.visitation_description"
+            :maxlength="TEXT_LIMITS.page.visitation_description"
             placeholder="optional"
           />
         </div>
@@ -501,6 +512,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           <CVTextArea
             id="funeral_description"
             v-model="page.funeral_description"
+            :maxlength="TEXT_LIMITS.page.funeral_description"
             placeholder="optional"
           />
         </div>
@@ -513,6 +525,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           <CVTextArea
             id="obituary"
             v-model="page.obituary"
+            :maxlength="TEXT_LIMITS.page.obituary"
             placeholder="optional"
           />
         </div>
@@ -523,11 +536,11 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
       <div class="py-4 grid sm:grid-cols-3">
         <div class="flex">
           <CVLabel for="donation_goal">
-            Goal
+            Goal (optional)
           </CVLabel>
           <CVHelpButton
             class="inline-block"
-            description="If the Donation Goal is 0, it will be assumed that you do not wish to display your donation progress bar and current amount raised."
+            description="Leave blank or 0 to skip a donation goal. The progress bar and raised-of-goal text will not display."
           />
         </div>
         <div class="flex mx-9 sm:col-span-2 sm:mr-11">
@@ -535,6 +548,9 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           <input
             id="donation_goal"
             v-model="page.donation_goal"
+            type="text"
+            inputmode="decimal"
+            placeholder="optional"
             class="outline-0 rounded-r-md border-box w-full p-2 border border-[#c4c4c4]"
           >
         </div>
@@ -558,6 +574,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           <CVTextArea
             id="donation_description"
             v-model="page.donation_description"
+            :maxlength="TEXT_LIMITS.page.donation_description"
             placeholder="optional"
           />
         </div>

@@ -12,7 +12,7 @@ definePageMeta({
   middleware: ['family-guard']
 })
 
-import { dateFormat, donationFormat } from '@/utils'
+import { dateFormat, donationFormat, donationGoalFormat } from '@/utils'
 import type { Page, User, Image, PageDonation, Reply } from '@/types.d.ts'
 import type { Family } from '~~/prisma/generated/models'
 import {
@@ -161,7 +161,7 @@ await getDataAdminAdvocate()
 </script>
 
 <template>
-  <div class="flex pl-3 gap-8 font-bold">
+  <div class="flex mt-5 pl-3 gap-8 font-bold">
     <div
       :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'active'}"
       @click="pageFilter = 'active'"
@@ -216,7 +216,7 @@ await getDataAdminAdvocate()
       </Listbox>
     </div>
   </div>
-  <div class="mx-auto mt-1 sm:w-[1200px]">
+  <div class="mx-auto sm:w-[1200px]">
     <table class="table-auto">
       <thead>
         <tr>
@@ -264,7 +264,11 @@ await getDataAdminAdvocate()
             {{ item.User?.name }}
           </td>
           <td class="font-poppins text-gray-dark font-bold text-center">
-            {{ item.Family?.AdvocateResponsible ? (item.Family?.AdvocateResponsible?.first_name + " " + item.Family?.AdvocateResponsible?.last_name) : 'No Advocate assigned' }}
+            <AdvocateName
+              :name="item.Family?.AdvocateResponsible?.name"
+              :is-active="item.Family?.AdvocateResponsible?.isActive"
+              empty-label="No Advocate assigned"
+            />
           </td>
           <td class="font-poppins text-gray-dark font-bold text-center">
             {{ item.Family?.family_name }}
@@ -273,13 +277,13 @@ await getDataAdminAdvocate()
             {{ donationFormat(item.amount_raised) }}
           </td>
           <td class="font-poppins text-gray-dark font-bold text-center">
-            {{ dateFormat(item.start_date) }}
+            {{ dateFormat(item.start_date, true) }}
           </td>
           <td class="font-poppins text-gray-dark font-bold text-center">
-            {{ dateFormat(item.deadline) }}
+            {{ dateFormat(item.deadline, true) }}
           </td>
           <td class="font-poppins text-gray-dark font-bold text-center">
-            {{ donationFormat(item.donation_goal) }}
+            {{ donationGoalFormat(item.donation_goal) }}
           </td>
           <td>
             <LinkButton

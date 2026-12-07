@@ -3,6 +3,7 @@
 *	  submit updated family details to database
 */
 import { Prisma } from "~~/prisma/generated/client";
+import { assertCanAddFamilyMember } from "~~/server/utils/familyMemberLimit";
 
 export default defineEventHandler(async event => {
   const session = await auth.api.getSession({
@@ -20,7 +21,35 @@ export default defineEventHandler(async event => {
   const { family_name, familyCuid, advocateCuid, acceptingDonations } = body
 
   if(user.role === "advocate" || user.role === "admin") {
+    if (advocateCuid) {
+      const existingFamily = await prisma.family.findUnique({
+        where: { id: familyCuid as string },
+        select: { advocateCuid: true },
+      })
+      const advocate = await prisma.user.findUnique({
+        where: { id: advocateCuid as string },
+        select: { id: true, isActive: true, role: true },
+      })
+      if (!advocate || (advocate.role !== 'advocate' && advocate.role !== 'admin')) {
+        throw createError({
+          statusCode: 400,
+          message: 'Selected advocate not found',
+        })
+      }
+      // Allow keeping a deactivated advocate already on record; block new inactive assignments.
+      if (!advocate.isActive && existingFamily?.advocateCuid !== advocateCuid) {
+        throw createError({
+          statusCode: 400,
+          message: 'Cannot assign a deactivated advocate',
+        })
+      }
+    }
+
     try {
+      if (body.name && body.email) {
+        await assertCanAddFamilyMember(familyCuid as string)
+      }
+
       const result = await prisma.$transaction(async (prisma) => {
         if (body.name && body.email) {
           await prisma.user.create({
@@ -51,6 +80,9 @@ export default defineEventHandler(async event => {
 
       return result;
     } catch (e: any) {
+      if (e?.statusCode) {
+        throw e
+      }
       console.error(`Failed to update family ${familyCuid}:`, e)
 
       if (e instanceof Prisma.PrismaClientKnownRequestError) {

@@ -148,6 +148,12 @@ if( (isAuthorized.value as boolean) == true )
       >
         {{ showDeactivated ? "Show active users" : "Show deactivated users" }}
       </button>
+      <NuxtLink
+        to="/UserActivity"
+        class="text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+      >
+        Activity report
+      </NuxtLink>
       <p
         v-if="actionError"
         class="text-red-600 text-sm"
@@ -163,11 +169,11 @@ if( (isAuthorized.value as boolean) == true )
               User Name &nbsp;
             </button>
             <span
-              v-if="order === 'asc' && OrderField==='last_name'"
+              v-if="order === 'asc' && OrderField==='name'"
               class="pr-[3px] pt-[3px]"
             ><ChevronUpIcon class="h-6 inline-flex" /></span>
             <span
-              v-else-if="order === 'desc' && OrderField==='last_name'"
+              v-else-if="order === 'desc' && OrderField==='name'"
               class="pr-[3px] pt-[3px]"
             ><ChevronDownIcon class="h-6 inline-flex" /></span>
             <span

@@ -21,6 +21,8 @@ const router = useRoute();
 const pageId = computed(() => router.params.id);
 const commentModalOpen = ref(false)
 const currentComment = ref('')
+const showDonationSuccessNote = computed(() => router.query.donation === 'success')
+const dismissDonationSuccessNote = () => navigateTo({ path: router.path, query: {} }, { replace: true })
 
 // Method to populate the page with data based on the cuid in the url
 const { data : pageDataDB, refresh: pageRefresh } = await useFetch<Page>(`/api/page/${pageId.value}`, {
@@ -48,11 +50,17 @@ const shareMail = () => {
 }
 
 const familyCuid = computed(() => pageDataDB.value?.familyCuid)
-const donated_percentage = computed<Number>(() => 
-  (((pageDataDB.value?.amount_raised as number) / (pageDataDB.value?.donation_goal as number )) * 100).toFixed(1)
-);
-const donation_goal_provided = computed(() => pageDataDB.value?.donation_goal as number > 0)
+const donation_goal_provided = computed(() => (pageDataDB.value?.donation_goal as number) > 0)
+const donated_percentage = computed(() => {
+  const goal = pageDataDB.value?.donation_goal as number
+  const raised = pageDataDB.value?.amount_raised as number
+  if (!goal || goal <= 0) {
+    return 0
+  }
+  return Number(((raised / goal) * 100).toFixed(1))
+})
 const comments = computed(() => pageDataDB.value?.PageDonations)
+const hasDonationDescription = computed(() => Boolean(pageDataDB.value?.donation_description?.trim()))
 const imageData = computed(() => pageDataDB.value?.Images || [])
 const profileImage = computed(() => imageData.value?.find((image: Image) => 
   image.id === pageDataDB.value?.profileImageCuid
@@ -110,36 +118,6 @@ async function handleArchive() {
   }
 }
 
-const currentImage = ref(0)
-const nextImage = () => { 
-  if(currentImage.value === imageData.value?.length - 1){
-    currentImage.value = 0
-  } else {
-    currentImage.value++
-  } 
-}
-const prevImage = () => {
-  if(currentImage.value === 0){
-    currentImage.value = imageData.value?.length - 1
-  } else {
-    currentImage.value--
-  }
-}
-
-const previewImage = ref("")
-const showPreview = (image: Image) => {
-  previewImage.value = image.url
-}
-
-const closePreview = () => {
-  previewImage.value = ''
-}
-// Recursively moves to the next image every 5 seconds
-const setImageAutoSlide = () => {
-  nextImage()
-  setTimeout(setImageAutoSlide, 5000)
-}
-
 const exitCommentPopup = () => {
   commentModalOpen.value = false
 }
@@ -147,8 +125,6 @@ const openCommentPopup = (comment: string) => {
   commentModalOpen.value = !commentModalOpen.value; 
   currentComment.value = comment;
 }
-
-setImageAutoSlide()
 </script>
 
 <template>
@@ -164,10 +140,10 @@ setImageAutoSlide()
   />
   <div
     v-if="commentModalOpen"
-    class="flex items-center justify-center z-10 fixed top-0 bottom-0 left-0 right-0 bg-black/70"
+    class="fixed inset-0 z-10 flex items-center justify-center bg-black/70 p-4"
     @click.self="commentModalOpen=false"
   >
-    <div class="mx-auto flex p-2 bg-white w-1/2 h-1/2">
+    <div class="mx-auto flex max-h-[85vh] w-full max-w-2xl overflow-y-auto bg-white p-2 sm:p-4">
       <CommentPopup
         :comment="currentComment"
         @ExitComment="exitCommentPopup"
@@ -178,11 +154,11 @@ setImageAutoSlide()
   <!-- Archive button -->
   <div
     v-if="isAdminAdvocate || isFamilyMember"
-    class="flex gap-2 justify-center cols-2 pl-6 pr-6"
+    class="flex justify-center px-4 pt-2"
   >
     <button
       type="button"
-      class="mr-2 mt-1 p-2 px-9 pt-3 pb-3 bg-orange-999 transition duration-300 hover:bg-green-600 rounded-[100px] h-[50px] text-white font-bold"
+      class="mt-1 h-[50px] rounded-[100px] bg-orange-999 px-6 pt-3 pb-3 font-bold text-white transition duration-300 hover:bg-green-600 sm:px-9"
       @click.prevent="handleArchive()"
     >
       {{ isActive ? "Archive" : "Reactivate" }}
@@ -191,248 +167,267 @@ setImageAutoSlide()
 
   <!-- the header overlay with image and name -->
   <div
-    class="mt-2 min-h-24 text-white uppercase w-full bg-cover bg-center"
+    class="mt-2 min-h-24 w-full bg-cover bg-center text-white uppercase"
     style="background-image: url('https://carsonsvillage.org/wp-content/uploads/2018/11/iStock-862083112-BW.jpg');"
   >
-    <div class="h-full py-8 self-center w-full text-center flex flex-col bg-teal-500/80">
-      <p class="my-auto font-bold text-5xl">
+    <div class="flex h-full w-full flex-col self-center bg-teal-500/80 px-4 py-6 text-center sm:py-8">
+      <p class="my-auto font-bold text-3xl break-words sm:text-4xl lg:text-5xl">
         {{ pageDataDB?.page_first_name + " " + pageDataDB?.page_last_name }}
       </p>
     </div>
   </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 justify-center px-2">
-    <div class="col-span-2">
-      <div class="flex flex-col gap-5 px-4 mx-auto mt-8 w-3/4 sm:px-16">
-        <img
-          v-if="profileImage?.url"
-          :src="`${profileImage?.url}`"
-          class="mx-auto w-[122px] h-[122px] rounded-[8px]"
-        >
-        <div class="text-gray-dark mx-auto w-max font-poppins text-md">
-          {{ (pageDataDB?.day_of_birth && pageDataDB?.day_of_passing) ? dateFormat(pageDataDB?.day_of_birth, true) + ' - ' + dateFormat(pageDataDB?.day_of_passing, true) : '' }}
-        </div>
+  <div
+    v-if="showDonationSuccessNote"
+    class="fixed bottom-4 left-4 right-4 z-50 w-auto max-w-sm rounded-lg border border-teal-500/40 bg-teal-50 px-4 py-3 text-gray-dark shadow-lg sm:left-auto sm:w-[min(24rem,calc(100vw-2rem))]"
+    role="status"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="font-poppins font-bold text-teal-700">
+          Thank you for your donation!
+        </p>
+        <p class="mt-1 font-outfit text-sm">
+          Your donation is being processed and may take a couple days to appear on this page. You do not need to donate again.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="shrink-0 text-teal-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+        aria-label="Dismiss"
+        @click="dismissDonationSuccessNote"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto mt-8 flex w-full max-w-3xl flex-col items-center gap-5">
+      <img
+        v-if="profileImage?.url"
+        :src="`${profileImage?.url}`"
+        class="h-[122px] w-[122px] rounded-[8px] object-cover"
+      >
+      <div class="text-gray-dark text-center font-poppins text-md break-words">
+        {{ (pageDataDB?.day_of_birth && pageDataDB?.day_of_passing) ? dateFormat(pageDataDB?.day_of_birth, true) + ' - ' + dateFormat(pageDataDB?.day_of_passing, true) : '' }}
       </div>
     </div>
-    <div class="col-span-1 justify-self-end pr-5 pt-5">
+    <!-- Row: scrolling images | donations -->
+    <div
+      class="grid grid-cols-1 gap-6 pt-5"
+      :class="hasDonationDescription ? 'md:grid-cols-2 md:items-start' : ''"
+    >
       <div
-        v-if="imageData.length != 0"
-        class="relative w-96 p-1"
+        class="min-w-0 w-full"
+        :class="hasDonationDescription ? '' : 'mx-auto max-w-xl'"
       >
-        <button
-          class="absolute left-4 top-64 bg-black text-white opacity-70 w-[46px] h-[46px] rounded-full items-center justify-center leading-loose text-center text-white"
-          @click="prevImage"
-        >
-          &#60;
-        </button>
-        <button
-          class="absolute right-8 top-64 bg-black text-white opacity-70 w-[46px] h-[46px] rounded-full items-center justify-center leading-loose text-center text-white"
-          @click="nextImage"
-        >
-          &#62;
-        </button>
-        <img
-          :src="imageData[currentImage].url"
-          class="w-96 cursor-pointer z-[-1] object-cover"
-          @click="showPreview(profileImage)"
-        >
-        <div
-          v-if="previewImage"
-          class="w-full h-full overflow-auto block fixed left-0 top-0 z-[1000] bg-black/80"
-          @click.self="closePreview"
-        >
-          <img
-            v-for="(image, index) in imageData"
-            :key="index"
-            :src="image.url"
-            class="py-2 block max-w-[80%] max-h-[80%] m-auto"
+        <ImageCarousel
+          v-if="imageData.length > 0"
+          :images="imageData"
+        />
+      </div>
+      <div
+        v-if="pageDataDB?.Family?.acceptingDonations && hasDonationDescription"
+        class="min-w-0"
+      >
+        <div class="flex flex-col pb-5">
+          <div class="text-gray-dark pb-2 text-left font-poppins text-2xl font-bold leading-tight text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)] sm:text-3xl sm:leading-9">
+            Donations
+          </div>
+          <div
+            v-if="pageDataDB?.donation_description"
+            class="flex min-w-0 flex-col gap-1"
           >
-          <span
-            class="absolute cursor-pointer top-[15px] right-[35px] text-[30px] transition duration-300 text-gray-400 hover:text-white focus:text-white cursor-pointer"
-            @click="closePreview"
-          >&times;</span>
+            <div class="min-w-0 font-outfit break-words whitespace-normal">
+              {{ pageDataDB.donation_description }}
+            </div>
+          </div>
+          <div class="text-gray-dark text-left font-poppins text-1xl font-bold leading-9 text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
+            <div class="flex items-center justify-center pt-9">
+              <ActionButton
+                text="DONATE NOW"
+                name="submit"
+                class="mx-auto w-full text-md transition duration-300 bg-orange-999 hover:bg-green-600 sm:w-auto"
+                @click="displayDonationPopup=true"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- services list -->
-    <div class="col-span-1 sm:grid-cols-2 pt-5 pl-5 pr-15">
-      <div
-        v-if="pageDataDB?.visitation_date"
-        class="flex flex-col pb-5 pr-15"
-      >
-        <div class="text-gray-dark font-poppins text-3xl text-left font-bold leading-10 justify-start text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
-          Visitation
+    <!-- Row: visitation | funeral -->
+    <div class="grid grid-cols-1 gap-6 pt-5 md:grid-cols-2 md:gap-8">
+      <div class="min-w-0">
+        <div
+          v-if="pageDataDB?.visitation_date"
+          class="flex flex-col pb-5"
+        >
+          <div class="text-gray-dark text-center font-poppins text-2xl font-bold leading-tight text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)] sm:text-3xl sm:leading-10">
+            Visitation
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1 pt-2">
+            <div class="font-outfit shrink-0 font-bold">
+              {{ "Date:" }}
+            </div>
+            <div class="font-outfit min-w-0 break-words">
+              {{ longDateFormat(pageDataDB?.visitation_date) }}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit shrink-0 font-bold">
+              {{ "Time:" }}
+            </div>
+            <div class="font-outfit min-w-0 break-words">
+              {{ longDateFormat(pageDataDB?.visitation_date, true) }}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit shrink-0 font-bold">
+              {{ "Location:" }}
+            </div>
+            <div class="font-outfit min-w-0 break-words whitespace-normal">
+              {{ pageDataDB?.visitation_location || "TBD" }}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit min-w-0 break-words">
+              {{ pageDataDB?.visitation_address }}
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-1">
+            <div class="font-outfit">
+              <b>Description:</b> {{ pageDataDB?.visitation_description ? '' : 'No Description' }}
+            </div>
+            <div v-if="pageDataDB?.visitation_description" class="font-outfit min-w-0 break-words whitespace-normal">
+              {{ pageDataDB?.visitation_description }}
+            </div>
+          </div>
         </div>
-        <div class="flex row gap-2 pt-2">
-          <div class="font-outfit flex-col font-bold">
-            {{ "Date:" }}
+        <div
+          v-else
+          class="flex flex-col pb-5"
+        >
+          <div class="text-gray-dark pb-2 text-left font-poppins text-2xl font-bold leading-tight text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)] sm:text-3xl sm:leading-9">
+            Visitation
           </div>
-          <div class="font-outfit">
-            {{ longDateFormat(pageDataDB?.visitation_date) }}
-          </div>
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit font-bold">
-            {{ "Time:" }}
-          </div>
-          <div class="font-outfit gap-y-5">
-            {{ longDateFormat(pageDataDB?.visitation_date, true) }}
-          </div>
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit font-bold">
-            {{ "Location:" }}
-          </div>
-          <div class="font-outfit whitespace-normal">
-            {{ pageDataDB?.visitation_location ? pageDataDB?.visitation_location : "TBD" }}
-          </div>
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit gap-y-5">
-            {{ pageDataDB?.visitation_address }}
-          </div>
-        </div>
-        <div class="flex row gap-2 pr-10">
-          <div class="font-outfit font-bold">
-            {{ "Description:" }}
-          </div>
-          <div class="font-outfit whitespace-normal">
-            {{ pageDataDB?.visitation_description }}
-          </div>
-        </div>
-      </div>
-      <div
-        v-else
-        class="flex flex-col pb-5 pr-15"
-      >
-        <div class="text-gray-dark font-poppins text-3xl text-left font-bold leading-9 text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
-          Visitation
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit">
+          <div class="font-outfit break-words">
             {{ "There is no visitation information available at this time." }}
           </div>
         </div>
       </div>
-      <div
-        v-if="pageDataDB?.funeral_date"
-        class="flex flex-col pb-5 pr-15"
-      >
-        <div class="text-gray-dark font-poppins text-3xl text-left font-bold leading-9 text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
-          Funeral Service
+      <div class="min-w-0">
+        <div
+          v-if="pageDataDB?.funeral_date"
+          class="flex flex-col pb-5"
+        >
+          <div class="text-gray-dark pb-2 text-center font-poppins text-2xl font-bold leading-tight text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)] sm:text-3xl sm:leading-9">
+            Funeral Service
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit shrink-0 font-bold">
+              {{ "Date:" }}
+            </div>
+            <div class="font-outfit min-w-0 break-words">
+              {{ longDateFormat(pageDataDB?.funeral_date) }}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit shrink-0 font-bold">
+              {{ "Time:" }}
+            </div>
+            <div class="font-outfit min-w-0 break-words">
+              {{ longDateFormat(pageDataDB?.funeral_date, true) }}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit shrink-0 font-bold">
+              {{ "Location:" }}
+            </div>
+            <div class="font-outfit min-w-0 break-words whitespace-normal">
+              {{ pageDataDB?.funeral_location || 'TBD' }}
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-x-2 gap-y-1">
+            <div class="font-outfit min-w-0 break-words whitespace-normal">
+              {{ pageDataDB?.funeral_address }}
+            </div>
+          </div>
+          <div class="flex min-w-0 flex-col gap-1">
+            <div class="font-outfit">
+              <b>Description: </b>{{ pageDataDB?.funeral_description ? '' : 'No Description' }}
+            </div>
+            <div v-if="pageDataDB?.funeral_description" class="font-outfit min-w-0 break-words">
+              {{ pageDataDB?.funeral_description }}
+            </div>
+          </div>
         </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit font-bold">
-            {{ "Date:" }}
+        <div
+          v-else
+          class="flex flex-col pb-5"
+        >
+          <div class="text-gray-dark font-poppins text-2xl font-bold leading-tight text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)] sm:text-3xl sm:leading-9">
+            Funeral Service
           </div>
-          <div class="font-outfit gap-2">
-            {{ longDateFormat(pageDataDB?.funeral_date) }}
-          </div>
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit font-bold">
-            {{ "Time:" }}
-          </div>
-          <div class="font-outfit gap-y-5">
-            {{ longDateFormat(pageDataDB?.funeral_date, true) }}
-          </div>
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit font-bold">
-            {{ "Location:" }}
-          </div>
-          <div class="font-outfit whitespace-normal">
-            {{ pageDataDB?.funeral_location }}
-          </div>
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit whitespace-normal">
-            {{ pageDataDB?.funeral_address }}
-          </div>
-        </div>
-        <div class="flex row gap-2 pr-10">
-          <div class="font-outfit font-bold">
-            {{ "Description:" }}
-          </div>
-          <div class="font-outfit">
-            {{ pageDataDB?.funeral_description }}
-          </div>
-        </div>
-      </div>
-      <div
-        v-else
-        class="flex flex-col pb-5"
-      >
-        <div class="text-gray-dark font-poppins text-3xl text-left font-bold leading-9 text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
-          Funeral Service
-        </div>
-        <div class="flex row gap-2">
-          <div class="font-outfit gap-y-5">
+          <div class="font-outfit break-words">
             {{ "There is no funeral information avilable at this time" }}
           </div>
         </div>
       </div>
-      <div v-if="pageDataDB?.Family?.acceptingDonations" class="flex flex-col pb-5">
-        <div class="text-gray-dark font-poppins text-3xl text-left font-bold leading-9 text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
-          Donations
-        </div>
-        <div class="text-gray-dark font-poppins text-1xl text-left font-bold leading-9 text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
-          <div class="ml-1 pt-9 pr-5 flex items-center justify-center">
-            <ActionButton
-              text="DONATE NOW"
-              name="submit"
-              class="mx-auto text-md transition duration-300 bg-orange-999 hover:bg-green-600"
-              @click="displayDonationPopup=true"
-            />
-          </div>
-        </div>
+    </div>
+    <div v-if="pageDataDB?.obituary" class="mt-6">
+      <div
+        id="obituary"
+        class="mx-auto w-full max-w-4xl py-4 text-left text-base leading-7 font-medium tracking-[-0.078px] break-words text-[#6E6E6E] sm:text-lg"
+      >
+        {{ pageDataDB?.obituary }}
       </div>
     </div>
-    <div class="col-span-2">
-      <div class="mx-9 sm:col-span-1 sm:mr-11">
-        <div
-          id="obituary"
-          class="px-10 py-4 text-[#6E6E6E] font-medium text-lg leading-7 tracking-[-0.078px] break-words"
-        >
-          {{ pageDataDB?.obituary }}
-        </div>
-      </div>
+    <div
+      v-if="pageDataDB?.Family?.acceptingDonations && !hasDonationDescription"
+      class="flex justify-center px-4 pt-2 pb-5"
+    >
+      <ActionButton
+        text="DONATE NOW"
+        name="submit"
+        class="mx-auto w-full text-md transition duration-300 bg-orange-999 hover:bg-green-600 sm:w-auto"
+        @click="displayDonationPopup=true"
+      />
     </div>
   </div>
-  <div class="py-4 grid gap-1 text-left">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 text-left sm:px-6 lg:px-8">
     <div
       v-if="comments?.length"
-      class="py-4 grid gap-4 w-full justify-center grid-cols-[repeat(3,30rem)]"
+      class="grid w-full grid-cols-1 gap-4 py-4 md:grid-cols-2"
     >
       <div
         v-for="(comment, i) in comments"
         :key="i"
-        class="flex flex-col gap-4 h-full min-w-44 p-4 rounded-lg bg-white border-border-gray-300 shadow-md py-4 transition duration-300 hover:shadow-xl"
+        class="flex h-full min-w-0 w-full flex-col gap-4 rounded-lg border-border-gray-300 bg-white p-4 shadow-md transition duration-300 hover:shadow-xl"
       >
-        <div class="flex justify-between gap-5">
-          <div class="text-xl font-bold">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div class="min-w-0 text-lg font-bold break-words sm:text-xl">
             {{ comment.donorFirstName }} {{ comment.donorLastName }}
           </div>
-          <div class="text-xl font-bold">
+          <div class="shrink-0 text-base font-bold sm:text-xl">
             {{ dateFormat(comment.donationDate, true) }}
           </div>
         </div>
         <div
-          class="text-xl grow w-fit text-gray-600"
+          class="w-full min-w-0 grow text-base break-words text-gray-600 sm:text-xl"
           :class="{'border-l-2 border-green-500 pl-3': comment.comments.length}"
         >
           {{ comment.comments.length > 200 ? (comment.comments.substring(0, 200) + " ...") : comment.comments.substring(0, 200) }}
           <span
             v-if="comment.comments.length > 200"
-            class="text-xl w-fit text-green-400 cursor-pointer"
+            class="w-fit cursor-pointer text-base text-green-400 sm:text-xl"
             @click="openCommentPopup(comment.comments)"
           >{{ " Read More" }}</span>
         </div>
-        <div class="flex justify-between gap-5">
-          <div class="text-xl font-bold">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div class="text-base font-bold sm:text-xl">
             Amount Donated
           </div>
-          <div class="text-xl font-bold text-green-600">
+          <div class="text-base font-bold text-green-600 sm:text-xl">
             {{ donationFormat(comment.amount) }}
           </div>
         </div>
@@ -454,48 +449,53 @@ setImageAutoSlide()
         :key="i"
         class="p-2 bg-white rounded-lg mb-2 shadow-md pb-4"
       >
-        <div class="flex justify-between gap-5 pd-4">
-          <div class="ml-1 text-lg font-bold">
+        <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div class="ml-1 min-w-0 text-lg font-bold break-words">
             {{ reply.name }}
           </div>
-          <div class="ml-1 text-lg">
+          <div class="ml-1 shrink-0 text-base sm:text-lg">
             {{ dateFormat(reply.date) }}
           </div>
         </div>
-        <div class="ml-1 pt-3 pb-3 pl-5 border-l-2 border-green-500">
+        <div class="ml-1 border-l-2 border-green-500 pt-3 pb-3 pl-5 break-words">
           {{ reply.reply }}
         </div>
       </div>
     </div>
   </div>
-  <div class="flex text-gray-500 font-bold justify-center items-center h-[100px]">
-    <label>SHARE THIS PAGE |&nbsp;</label>
-    <div>
-      <button @click="shareFacebook">
+  <div class="flex flex-col items-center justify-center gap-3 px-4 py-8 text-center font-bold text-gray-500 sm:flex-row sm:gap-2">
+    <label>SHARE THIS PAGE</label>
+    <div class="flex items-center justify-center gap-1">
+      <button
+        type="button"
+        aria-label="Share on Facebook"
+        @click="shareFacebook"
+      >
         <img
           src="/facebook-fa.png"
-          class="w-[30px] h-[33px]"
+          class="h-[33px] w-[30px]"
         >
       </button>
-    </div>
-    <div>
-      <button @click="shareXFormerlyKnownAsTwitter">
+      <button
+        type="button"
+        aria-label="Share on X"
+        @click="shareXFormerlyKnownAsTwitter"
+      >
         <img
           src="/twitter_fa.png"
-          class="w-[30px] h-[29px]"
+          class="h-[29px] w-[30px]"
         >
       </button>
-    </div>
-    <div>
-      <button @click="shareMail">
+      <button
+        type="button"
+        aria-label="Share by email"
+        @click="shareMail"
+      >
         <img
           src="/mail_fa.png"
-          class="w-[50px] h-[29px]"
+          class="h-[29px] w-[50px]"
         >
       </button>
-    </div>
-    <div>
-      <p>{{ "" }}</p>
     </div>
   </div>
 </template>
