@@ -2,8 +2,8 @@
   {
     "id": "family-001",
     "name": "Test Family",
-    "family_users": ["family-user-001"],
-    "advocate": "advocate-001",
+    "family_users": ["beesoncaleb@gmail.com"],
+    "advocate": "caleb.f.beeson@gmail.com",
     "acceptingDonations": true,
     "stripe_account_id": null
   }

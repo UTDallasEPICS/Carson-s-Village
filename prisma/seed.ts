@@ -16,7 +16,6 @@ const seedDir = path.join(import.meta.dirname ?? __dirname, 'seed')
 type SeedEnvironment = 'stage' | 'prod'
 
 type RawUser = {
-  id: string
   name: string
   email: string
   role?: Role
@@ -50,71 +49,81 @@ function resolveSeedEnvironment(): SeedEnvironment | 'full' {
 
 async function seedUsers(users: RawUser[]) {
   console.log(`Seeding ${users.length} user(s)...`)
-  const seededIds = new Set<string>()
+  const userIdByEmail = new Map<string, string>()
 
   for (const user of users) {
     const userResult = await prisma.user.upsert({
       where: {
-        id: user.id,
+        email: user.email,
       },
       update: {
         name: user.name,
-        email: user.email,
         role: user.role ?? 'family',
       },
       create: {
-        id: user.id,
         email: user.email,
         name: user.name,
         role: user.role ?? 'family',
       },
     })
-    seededIds.add(userResult.id)
+    userIdByEmail.set(userResult.email, userResult.id)
     console.log(userResult)
   }
 
-  return seededIds
+  return userIdByEmail
+}
+
+function requireSeededUserId(
+  userIdByEmail: Map<string, string>,
+  email: string,
+  familyId: string,
+  field: string,
+): string {
+  const id = userIdByEmail.get(email)
+  if (!id) {
+    throw new Error(
+      `Family "${familyId}": ${field} "${email}" not in this seed run`,
+    )
+  }
+  return id
 }
 
 async function seedFamilies(
   families: RawFamily[],
-  seededUserIds: Set<string>,
+  userIdByEmail: Map<string, string>,
 ) {
   console.log(`Seeding ${families.length} family/families...`)
 
   for (const family of families) {
-    if (!seededUserIds.has(family.advocate)) {
-      throw new Error(
-        `Family "${family.id}": advocate "${family.advocate}" not in this seed run`,
-      )
-    }
+    const advocateId = requireSeededUserId(
+      userIdByEmail,
+      family.advocate,
+      family.id,
+      'advocate',
+    )
 
-    for (const memberId of family.family_users) {
-      if (!seededUserIds.has(memberId)) {
-        throw new Error(
-          `Family "${family.id}": family user "${memberId}" not in this seed run`,
-        )
-      }
-    }
+    const memberIds = family.family_users.map((email) =>
+      requireSeededUserId(userIdByEmail, email, family.id, 'family user'),
+    )
 
     const familyRecord = await prisma.family.upsert({
       where: { id: family.id },
       update: {
         family_name: family.name,
-        advocateCuid: family.advocate,
+        advocateCuid: advocateId,
         acceptingDonations: family.acceptingDonations,
         stripe_account_id: family.stripe_account_id,
       },
       create: {
         id: family.id,
         family_name: family.name,
-        advocateCuid: family.advocate,
+        advocateCuid: advocateId,
         acceptingDonations: family.acceptingDonations,
         stripe_account_id: family.stripe_account_id,
       },
     })
 
-    for (const memberId of family.family_users) {
+    for (const memberId of memberIds) {
       await prisma.user.update({
         where: { id: memberId },
         data: { familyId: familyRecord.id },
@@ -139,7 +148,7 @@ async function main() {
     throw new Error('Prod seed requires at least one admin user in prisma/seed/users.json')
   }
 
-  const seededUserIds = await seedUsers(usersToSeed)
+  const userIdByEmail = await seedUsers(usersToSeed)
 
   if (mode === 'prod') {
     console.log('Skipping families (ENV=prod).')
@@ -147,7 +156,7 @@ async function main() {
   }
 
   const families = readSeedJson<RawFamily[]>('families.json')
-  await seedFamilies(families, seededUserIds)
+  await seedFamilies(families, userIdByEmail)
 }
 
 main()

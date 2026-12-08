@@ -1,18 +1,15 @@
 [
   {
-    "id": "admin-001",
     "name": "Admin User",
     "email": "caleb.beeson@npts.tech",
     "role": "admin"
   },
   {
-    "id": "advocate-001",
     "name": "Advocate User",
     "email": "caleb.f.beeson@gmail.com",
     "role": "advocate"
   },
   {
-    "id": "family-user-001",
     "name": "Family User",
     "email": "beesoncaleb@gmail.com",
     "role": "family"
