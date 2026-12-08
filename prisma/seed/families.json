@@ -1,0 +1,10 @@
+[
+  {
+    "id": "family-001",
+    "name": "Test Family",
+    "family_users": ["family-user-001"],
+    "advocate": "advocate-001",
+    "acceptingDonations": true,
+    "stripe_account_id": null
+  }
+]
