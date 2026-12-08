@@ -3,6 +3,12 @@ import Stripe from "stripe"
 const runtime = useRuntimeConfig()
 const stripe = new Stripe(runtime.STRIPE_SECRET)
 
+const betterAuthUrl = String(
+  runtime.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || '',
+)
+  .trim()
+  .replace(/\/+$/, '')
+
 export default defineEventHandler(async event => {
   const session = await auth.api.getSession({
     headers: event.headers
@@ -109,8 +115,8 @@ export default defineEventHandler(async event => {
         if (stripeAccountId) {
           const accountLink = await stripe.accountLinks.create({
               account: stripeAccountId,
-              refresh_url: `${runtime.BASEURL}`,
-              return_url: `${runtime.BASEURL}api/complete_onboarding?stripe_account_id=${stripeAccountId}`,
+              refresh_url: `${betterAuthUrl}/`,
+              return_url: `${betterAuthUrl}/api/complete_onboarding?stripe_account_id=${stripeAccountId}`,
               type: 'account_onboarding',
           });
           return accountLink.url;
