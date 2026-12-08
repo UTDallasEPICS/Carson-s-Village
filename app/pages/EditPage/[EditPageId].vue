@@ -95,6 +95,7 @@ const profile_image = ref("")
 const toggleFiddlyBit = ref(true)
 const familyCuid = ref("")
 const disableCriteria = computed(() => !page.value?.page_first_name || !page.value?.page_last_name || (!familyCuid.value && isAdvocate.value) )
+const isPageActive = computed(() => page.value.status?.toLowerCase() === 'active')
 const errorInPage = ref(false)
 
 // Fetch family data, and set to empty array if not authorized
@@ -137,6 +138,41 @@ const save = async () => {
     console.error("Failed to save changes to page:", e)
   }
 };
+
+const togglePageArchive = async () => {
+  if (page.value.id === '0') return
+
+  const archiving = isPageActive.value
+  const confirmed = confirm(
+    archiving
+      ? 'Are you sure you want to deactivate this page?'
+      : 'Are you sure you want to reactivate this page?',
+  )
+  if (!confirmed) return
+
+  const nextStatus = archiving ? 'inactive' : 'active'
+  const resolvedFamilyCuid = isAdvocate.value
+    ? familyCuid.value
+    : (user.value?.familyId as string)
+
+  try {
+    await $fetch('/api/page', {
+      method: 'PUT',
+      body: {
+        id: page.value.id,
+        userCuid: page.value.userCuid,
+        familyCuid: page.value.familyCuid || resolvedFamilyCuid,
+        status: nextStatus,
+      },
+    })
+    page.value.status = nextStatus
+    errorInPage.value = false
+  } catch (e) {
+    errorInPage.value = true
+    console.error('Failed to update page status:', e)
+  }
+}
+
 const currentFamily = computed(() => allFamilies.value?.find(({ id }: Family) => id == familyCuid.value) || {});
 
 // Method to populate the form when editing a pre-existing page
@@ -598,12 +634,14 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           </LinkButton>
         </div>
         <div class="flex shrink-0 items-center">
-          <LinkButton
+          <ActionButton
             v-if="page.id != 0"
-            class="mx-0 shrink-0 !px-6 !py-3 transition duration-300 bg-orange-999 hover:bg-green-600"
-          >
-            Delete Page
-          </LinkButton>
+            :text="isPageActive ? 'Archive' : 'Reactivate'"
+            type="button"
+            class="shrink-0 transition duration-300"
+            :class="isPageActive ? 'bg-red-600 hover:bg-red-700' : 'bg-orange-999 hover:bg-green-600'"
+            @click="togglePageArchive"
+          />
         </div>
       </div>
       <div
