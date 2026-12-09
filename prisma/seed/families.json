@@ -5,6 +5,7 @@
     "family_users": ["beesoncaleb@gmail.com"],
     "advocate": "caleb.f.beeson@gmail.com",
     "acceptingDonations": true,
-    "stripe_account_id": null
+    "stripe_account_id": null,
+    "stripeConnectOnboardingStatus": "pending"
   }
 ]

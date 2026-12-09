@@ -1,4 +1,8 @@
 import Stripe from "stripe"
+import {
+  createStripeConnectOnboardingLink,
+  familyNeedsStripeConnectOnboarding,
+} from '../../utils/stripeConnectOnboarding'
 
 const runtime = useRuntimeConfig()
 const stripe = new Stripe(runtime.STRIPE_SECRET)
@@ -41,10 +45,10 @@ export default defineEventHandler(async event => {
         Family: {
           select: {
             stripe_account_id: true,
-            Pages: true,
-            acceptingDonations: true
-          }
-        }
+            acceptingDonations: true,
+            stripeConnectOnboardingStatus: true,
+          },
+        },
       }
     });
     if (!dbUser || !dbUser.Family) {
@@ -56,15 +60,18 @@ export default defineEventHandler(async event => {
     }
 
     try {
-      // If not accepting donations, then no need to create account
-      if (!dbUser.Family.acceptingDonations) {
-        return '/';
+      const needsOnboarding = familyNeedsStripeConnectOnboarding(dbUser.Family)
+      if (!needsOnboarding) {
+        return '/'
       }
-      // If stripe account already onboarded, then just redirect to landing page
-      if (!!dbUser.Family.stripe_account_id && dbUser.Family.Pages?.[0].status !== "Family Stripe Account needs onboarding") {
-        return '/';
+      if (dbUser.Family.stripe_account_id) {
+        return await createStripeConnectOnboardingLink(
+          stripe,
+          dbUser.Family.stripe_account_id,
+          betterAuthUrl,
+        )
       }
-      else if(!dbUser.Family.stripe_account_id && process.env.NODE_ENV === "production") {
+      if (process.env.NODE_ENV === "production") {
         const newStripeAccount = await stripe.accounts.create({
             capabilities: {
               card_payments: { requested: true },
@@ -98,32 +105,29 @@ export default defineEventHandler(async event => {
 
         // Adds the stripe_account_id to the family, but the family is still suspended from creating pages and thus preventing stray donations.
         // Too extreme? Maybe we need to elaborate further to allow families to create pages that do not recieve donations.
-        const transaction = await prisma?.$transaction([
+        await prisma?.$transaction([
           prisma?.family.update({
             where: { id: user.familyId },
-            data: { stripe_account_id: newStripeAccount.id }
-          }), 
+            data: {
+              stripe_account_id: newStripeAccount.id,
+              stripeConnectOnboardingStatus: 'pending',
+            },
+          }),
           prisma?.page.updateMany({
             where: {
-              familyCuid : user.familyId
+              familyCuid: user.familyId,
             },
-            data: { status: 'Family Stripe Account needs onboarding'} 
-          })
+            data: { status: 'inactive' },
+          }),
         ])
         const stripeAccountId = newStripeAccount.id;
 
         if (stripeAccountId) {
-          const accountLink = await stripe.accountLinks.create({
-              account: stripeAccountId,
-              refresh_url: `${betterAuthUrl}/`,
-              return_url: `${betterAuthUrl}/api/complete_onboarding?stripe_account_id=${stripeAccountId}`,
-              type: 'account_onboarding',
-          });
-          return accountLink.url;
+          return await createStripeConnectOnboardingLink(stripe, stripeAccountId, betterAuthUrl)
         }
-      } 
+      }
       // Create a dummy test account on dev servers
-      else if (!dbUser.Family.stripe_account_id && process.env.NODE_ENV != "production") {
+      else if (process.env.NODE_ENV != "production") {
         const newTestStripeAccount = await stripe.accounts.create({
           type: 'custom',
           country: 'US',
@@ -165,15 +169,18 @@ export default defineEventHandler(async event => {
         await prisma?.$transaction([
           prisma.family.update({
             where: { id: user.familyId },
-            data: { stripe_account_id: newTestStripeAccount.id },
+            data: {
+              stripe_account_id: newTestStripeAccount.id,
+              stripeConnectOnboardingStatus: 'complete',
+            },
           }),
           prisma.page.updateMany({
             where: {
-              familyCuid: user.familyId
+              familyCuid: user.familyId,
             },
-            data: { status: 'Active' },
+            data: { status: 'active' },
           }),
-        ]);
+        ])
 
         console.log("[Stripe] Test Stripe account created")
         return '/';

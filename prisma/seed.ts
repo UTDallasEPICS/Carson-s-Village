@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import fs from 'fs'
 import path from 'path'
-import type { Role } from './generated/client'
+import type { Role, StripeConnectOnboardingStatus } from './generated/client'
 import { PrismaClient } from './generated/client'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
 
@@ -28,6 +28,22 @@ type RawFamily = {
   advocate: string
   acceptingDonations: boolean
   stripe_account_id: string | null
+  stripeConnectOnboardingStatus?: StripeConnectOnboardingStatus
+}
+
+function resolveSeedStripeConnectOnboardingStatus(
+  family: Pick<
+    RawFamily,
+    'acceptingDonations' | 'stripe_account_id' | 'stripeConnectOnboardingStatus'
+  >,
+): StripeConnectOnboardingStatus {
+  if (family.stripeConnectOnboardingStatus) {
+    return family.stripeConnectOnboardingStatus
+  }
+  if (!family.acceptingDonations) {
+    return 'not_required'
+  }
+  return family.stripe_account_id ? 'complete' : 'pending'
 }
 
 function readSeedJson<T>(filename: string): T {
@@ -106,6 +122,9 @@ async function seedFamilies(
       requireSeededUserId(userIdByEmail, email, family.id, 'family user'),
     )
 
+    const stripeConnectOnboardingStatus =
+      resolveSeedStripeConnectOnboardingStatus(family)
+
     const familyRecord = await prisma.family.upsert({
       where: { id: family.id },
       update: {
@@ -113,6 +132,7 @@ async function seedFamilies(
         advocateCuid: advocateId,
         acceptingDonations: family.acceptingDonations,
         stripe_account_id: family.stripe_account_id,
+        stripeConnectOnboardingStatus,
       },
       create: {
         id: family.id,
@@ -120,6 +140,7 @@ async function seedFamilies(
         advocateCuid: advocateId,
         acceptingDonations: family.acceptingDonations,
         stripe_account_id: family.stripe_account_id,
+        stripeConnectOnboardingStatus,
       },
     })
 
