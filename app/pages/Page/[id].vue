@@ -61,6 +61,16 @@ const donated_percentage = computed(() => {
 })
 const comments = computed(() => pageDataDB.value?.PageDonations)
 const hasDonationDescription = computed(() => Boolean(pageDataDB.value?.donation_description?.trim()))
+const familyDonationsAvailable = computed(() => {
+  const family = pageDataDB.value?.Family
+  if (!family?.acceptingDonations) {
+    return false
+  }
+  if (!family.stripe_account_id) {
+    return false
+  }
+  return family.stripeConnectOnboardingStatus === 'complete'
+})
 const imageData = computed(() => pageDataDB.value?.Images || [])
 const profileImage = computed(() => imageData.value?.find((image: Image) => 
   image.id === pageDataDB.value?.profileImageCuid
@@ -129,6 +139,7 @@ const openCommentPopup = (comment: string) => {
 
 <template>
   <DonationEntryPopup
+    v-if="familyDonationsAvailable"
     v-model:displayDonationPopup="displayDonationPopup"
     :amount_raised="pageDataDB?.amount_raised"
     :donation_goal="pageDataDB?.donation_goal"
@@ -226,7 +237,7 @@ const openCommentPopup = (comment: string) => {
         />
       </div>
       <div
-        v-if="pageDataDB?.Family?.acceptingDonations && hasDonationDescription"
+        v-if="familyDonationsAvailable && hasDonationDescription"
         class="min-w-0"
       >
         <div class="flex flex-col pb-5">
@@ -383,7 +394,7 @@ const openCommentPopup = (comment: string) => {
       </div>
     </div>
     <div
-      v-if="pageDataDB?.Family?.acceptingDonations && !hasDonationDescription"
+      v-if="familyDonationsAvailable && !hasDonationDescription"
       class="flex justify-center px-4 pt-2 pb-5"
     >
       <ActionButton

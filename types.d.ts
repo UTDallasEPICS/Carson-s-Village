@@ -74,6 +74,7 @@ export type Family = {
   family_name: string;
   stripe_account_id: string | null;
   stripeConnectOnboardingStatus: 'not_required' | 'pending' | 'complete';
+  acceptingDonations: boolean;
   created_at: Date | string | null;
   updated_at: Date | string | null;
   advocateCuid: string | null;
