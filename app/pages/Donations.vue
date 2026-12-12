@@ -225,19 +225,19 @@ const prevPage = () => {
     <table class="mt-5 w-full">
       <thead>
         <tr class="text-white">
-          <th class="px-8 bg-[#5aadc2] rounded-tl-3xl w-[33.33%] overflow-hidden">
+          <th class="px-8 bg-primary-500 rounded-tl-3xl w-[33.33%] overflow-hidden">
             Page Name
           </th>
-          <th class="px-8 bg-[#5aadc2]">
+          <th class="px-8 bg-primary-500">
             Start Date
           </th>
-          <th class="px-8 bg-[#5aadc2]">
+          <th class="px-8 bg-primary-500">
             Last Donation
           </th>
-          <th class="px-8 bg-[#5aadc2]">
+          <th class="px-8 bg-primary-500">
             Goal Met
           </th>
-          <th class="font-poppins font-bold rounded-tr-3xl px-8 bg-[#5aadc2] w-[33.33%]">
+          <th class="font-poppins font-bold rounded-tr-3xl px-8 bg-primary-500 w-[33.33%]">
             Raised
           </th>
         </tr>
@@ -321,19 +321,19 @@ const prevPage = () => {
     <table class="my-5 w-full">
       <thead>
         <tr class="text-white">
-          <th class="px-8 bg-[#5aadc2] rounded-tl-3xl w-1/2 overflow-hidden">
+          <th class="px-8 bg-primary-500 rounded-tl-3xl w-1/2 overflow-hidden">
             Name
           </th>
-          <th class="px-8 bg-[#5aadc2]">
+          <th class="px-8 bg-primary-500">
             Page Name
           </th>
-          <th class="px-8 bg-[#5aadc2]">
+          <th class="px-8 bg-primary-500">
             Email
           </th>
-          <th class="px-8 bg-[#5aadc2]">
+          <th class="px-8 bg-primary-500">
             Donated
           </th>
-          <th class="px-8 w-1/2 rounded-tr-3xl bg-[#5aadc2]">
+          <th class="px-8 w-1/2 rounded-tr-3xl bg-primary-500">
             Amount
           </th>
         </tr>
@@ -362,7 +362,7 @@ const prevPage = () => {
     </table>
     <button
       type="button"
-      class="transition h-[50px] w-[140px] text-white font-bold rounded-[100px] duration-300 bg-orange-999 hover:bg-green-600 mr-9 mt-16 p-6 px-6 pr-6 pt-3 pb-3 cursor-pointer border-0 bg-orange-999"
+      class="transition h-[50px] w-[140px] text-white font-bold rounded-[100px] duration-300 bg-secondary-500 hover:bg-green-600 mr-9 mt-16 p-6 px-6 pr-6 pt-3 pb-3 cursor-pointer border-0 bg-secondary-500"
       @click="downloadDonationReport(pageDonations, pageNameForReport, currentPageCuid === '0')"
     >
       Download

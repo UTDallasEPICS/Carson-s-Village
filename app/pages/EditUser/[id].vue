@@ -279,7 +279,7 @@ const reactivateUser = async () => {
         Invite another family user to your family. Maximum of {{ MAX_FAMILY_MEMBERS }} family users per family.
       </p>
       <template v-if="isFamilyInviter">
-        <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+        <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
           <CVLegend>
             Current Family Members ({{ currentFamilyMemberCount }}/{{ MAX_FAMILY_MEMBERS }})
           </CVLegend>
@@ -322,7 +322,7 @@ const reactivateUser = async () => {
         </div>
       </template>
       <template v-if="isAdvocateAdmin">
-        <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+        <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
           <CVLegend>Family Information</CVLegend>
         </div>
         <div class="py-4 grid sm:grid-cols-3">
@@ -386,7 +386,7 @@ const reactivateUser = async () => {
 
       <!-- User Info -->
       <template v-if="!atFamilyMemberLimit">
-        <div class="information rounded-md mx-9 mb-2 mt-6 text-center sm:text-start text-white bg-blue-999">
+        <div class="information rounded-md mx-9 mb-2 mt-6 text-center sm:text-start text-white bg-primary-500">
           <CVLegend>{{ isFamilyInviter ? 'New Family Member' : 'User Information' }}</CVLegend>
         </div>
         <CVForm
@@ -466,7 +466,7 @@ const reactivateUser = async () => {
           v-if="!atFamilyMemberLimit"
           :text="isFamilyInviter ? 'Send Invite' : 'Save'"
           :disabled="disableCriteria || !isAuthorized"
-          class="transition duration-300 bg-orange-999 hover:bg-green-600 disabled:bg-orange-800 disabled:cursor-not-allowed"
+          class="transition duration-300 bg-secondary-500 hover:bg-green-600 disabled:bg-orange-800 disabled:cursor-not-allowed"
           @click="submitForm"
         />
         <ActionButton
@@ -486,7 +486,7 @@ const reactivateUser = async () => {
       </div>
       <div
         v-if="data_user.role === 'advocate' && isAdmin"
-        class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999"
+        class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500"
       >
         <CVLegend>Advocate Families</CVLegend>
       </div>
@@ -498,19 +498,19 @@ const reactivateUser = async () => {
         <div class="mx-9 sm:col-span-2 sm:mr-11">
           <div class="flex pl-3 gap-8 font-bold mt-6 cursor-pointer">
             <div
-              :class="{'text-orange-999 underline underline-offset-2 decoration-2': familyFilter === 'all'}"
+              :class="{'text-secondary-500 underline underline-offset-2 decoration-2': familyFilter === 'all'}"
               @click="familyFilter = 'all'"
             >
               All
             </div>
             <div
-              :class="{'text-orange-999 underline underline-offset-2 decoration-2': familyFilter === 'active'}"
+              :class="{'text-secondary-500 underline underline-offset-2 decoration-2': familyFilter === 'active'}"
               @click="familyFilter = 'active'"
             >
               Active
             </div>
             <div
-              :class="{'text-orange-999 underline underline-offset-2 decoration-2': familyFilter === 'inactive'}"
+              :class="{'text-secondary-500 underline underline-offset-2 decoration-2': familyFilter === 'inactive'}"
               @click="familyFilter = 'inactive'"
             >
               Inactive
@@ -581,7 +581,7 @@ const reactivateUser = async () => {
         </div>
         <ActionButton
           text="Assign Family"
-          class="mt-2 ml-10 transition duration-300 bg-orange-999 hover:bg-green-600 disabled:bg-orange-800 disabled:cursor-not-allowed"
+          class="mt-2 ml-10 transition duration-300 bg-secondary-500 hover:bg-green-600 disabled:bg-orange-800 disabled:cursor-not-allowed"
           :disabled="!selectedFamilyForAssignment"
           @click="assignSelectedFamily"
         />

@@ -41,7 +41,7 @@
       </div>
       <button
         type="button"
-        class="shrink-0 text-red-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+        class="shrink-0 text-red-700 transition hover:text-secondary-500 font-bold text-xl leading-none"
         aria-label="Dismiss"
         @click="showStripeToast = false"
       >

@@ -43,7 +43,7 @@ const advocatePhone = computed(() => formatPhoneForDisplay(advocate.value?.phone
 <template>
   <div class=" container overflow-hidden mt-4 mx-auto">
     <div
-      class="text-white w-full m-0 rounded-md bg-[#5aadc2] py-2.5 text-center font-poppins text-lg font-semibold"
+      class="text-white w-full m-0 rounded-md bg-primary-500 py-2.5 text-center font-poppins text-lg font-semibold"
     >
       User Profile
     </div>
@@ -63,7 +63,7 @@ const advocatePhone = computed(() => formatPhoneForDisplay(advocate.value?.phone
     </div>
     <div v-if="isFamily">
       <div
-        class="text-white w-full m-0 rounded-md bg-[#5aadc2] py-2.5 text-center font-poppins text-lg font-semibold"
+        class="text-white w-full m-0 rounded-md bg-primary-500 py-2.5 text-center font-poppins text-lg font-semibold"
       >
         Advocate
       </div>
@@ -100,7 +100,7 @@ const advocatePhone = computed(() => formatPhoneForDisplay(advocate.value?.phone
   </div>
   <LinkButton
     v-if="isAdmin || isAdvocate"
-    class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600"
+    class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600"
     :to="`/EditUser/${user?.id}`"
   >
     Edit Profile

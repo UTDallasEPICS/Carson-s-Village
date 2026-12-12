@@ -169,7 +169,7 @@ const openCommentPopup = (comment: string) => {
   >
     <button
       type="button"
-      class="mt-1 h-[50px] rounded-[100px] bg-orange-999 px-6 pt-3 pb-3 font-bold text-white transition duration-300 hover:bg-green-600 sm:px-9"
+      class="mt-1 h-[50px] rounded-[100px] bg-secondary-500 px-6 pt-3 pb-3 font-bold text-white transition duration-300 hover:bg-green-600 sm:px-9"
       @click.prevent="handleArchive()"
     >
       {{ isActive ? "Archive" : "Reactivate" }}
@@ -203,7 +203,7 @@ const openCommentPopup = (comment: string) => {
       </div>
       <button
         type="button"
-        class="shrink-0 text-teal-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+        class="shrink-0 text-teal-700 transition hover:text-secondary-500 font-bold text-xl leading-none"
         aria-label="Dismiss"
         @click="dismissDonationSuccessNote"
       >
@@ -257,7 +257,7 @@ const openCommentPopup = (comment: string) => {
               <ActionButton
                 text="DONATE NOW"
                 name="submit"
-                class="mx-auto w-full text-md transition duration-300 bg-orange-999 hover:bg-green-600 sm:w-auto"
+                class="mx-auto w-full text-md transition duration-300 bg-secondary-500 hover:bg-green-600 sm:w-auto"
                 @click="displayDonationPopup=true"
               />
             </div>
@@ -400,7 +400,7 @@ const openCommentPopup = (comment: string) => {
       <ActionButton
         text="DONATE NOW"
         name="submit"
-        class="mx-auto w-full text-md transition duration-300 bg-orange-999 hover:bg-green-600 sm:w-auto"
+        class="mx-auto w-full text-md transition duration-300 bg-secondary-500 hover:bg-green-600 sm:w-auto"
         @click="displayDonationPopup=true"
       />
     </div>

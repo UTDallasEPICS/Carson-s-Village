@@ -2,8 +2,47 @@
 @import "@nuxt/ui";
 
 @theme {
-  --color-orange-999: #cd6636;
-  --color-green-999: #48944c;
-  --color-blue-999: #5aadc2;
+  --color-neutral-950: #0a0a0a;
+  --color-neutral-700: #404040;
+  --color-neutral-500: #737373;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-50: #fafafa;
+
+  --color-primary-800: #005665;
+  --color-primary-700: #0194ae;
+  --color-primary-500: #5aadc2;
+  --color-primary-300: #84d7ed;
+  --color-primary-200: #b9e2ed;
+
+  --color-secondary-800: #6b2400;
+  --color-secondary-700: #994113;
+  --color-secondary-500: #cd6636;
+  --color-secondary-300: #ef8455;
+  --color-secondary-200: #d39479;
+
+  --color-tertiary-800: #486a00;
+  --color-tertiary-700: #74ab00;
+  --color-tertiary-500: #92d409;
+  --color-tertiary-300: #b8f26b;
+  --color-tertiary-200: #d3f1b4;
+
+  --color-green-800: #166534;
+  --color-green-700: #15803d;
+  --color-green-500: #22c55e;
+  --color-green-300: #86efac;
+  --color-green-200: #bbf7d0;
+
+  --color-orange-800: #9a3412;
+  --color-orange-700: #c2410c;
+  --color-orange-500: #f97316;
+  --color-orange-300: #fdba74;
+  --color-orange-200: #fed7aa;
+
+  --color-red-800: #991b1b;
+  --color-red-700: #b91c1c;
+  --color-red-500: #ef4444;
+  --color-red-300: #fca5a5;
+  --color-red-200: #fecaca;
+
   --color-gray-999: #999999;
 }

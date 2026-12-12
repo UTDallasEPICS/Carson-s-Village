@@ -30,7 +30,7 @@ const saveImage = async (theImage: Image) => {
 </script>
 
 <template>
-  <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+  <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
     <CVLegend>Images</CVLegend>
   </div>
   <div class="grid py-4 ml-10 sm:grid-cols-3">

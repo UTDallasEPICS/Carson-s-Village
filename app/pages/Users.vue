@@ -143,14 +143,14 @@ if( (isAuthorized.value as boolean) == true )
     <div class="flex items-center gap-4 px-2 py-3">
       <button
         type="button"
-        class="text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+        class="text-white px-4 py-2 rounded-full transition duration-300 bg-secondary-500 hover:bg-green-600"
         @click="toggleDeactivatedFilter"
       >
         {{ showDeactivated ? "Show active users" : "Show deactivated users" }}
       </button>
       <NuxtLink
         to="/UserActivity"
-        class="text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+        class="text-white px-4 py-2 rounded-full transition duration-300 bg-secondary-500 hover:bg-green-600"
       >
         Activity report
       </NuxtLink>
@@ -161,10 +161,10 @@ if( (isAuthorized.value as boolean) == true )
         {{ actionError }}
       </p>
     </div>
-    <table class="table-auto border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden">
+    <table class="table-auto border-separate border-spacing-0 rounded-t-xl border border-primary-500 overflow-hidden">
       <thead>
         <tr>
-          <th class="font-poppins font-bold font-bold p-2 text-white bg-[#5aadc2] w-[25%]">
+          <th class="font-poppins font-bold font-bold p-2 text-white bg-primary-500 w-[25%]">
             <button @click="SortCV(users, 'name')">
               User Name &nbsp;
             </button>
@@ -181,7 +181,7 @@ if( (isAuthorized.value as boolean) == true )
               class="pr-[3px] pt-[3px]"
             ><ChevronUpDownIcon class="h-6 inline-flex" /></span>
           </th>
-          <th class="font-poppins font-bold text-white w-[25%] bg-[#5aadc2]">
+          <th class="font-poppins font-bold text-white w-[25%] bg-primary-500">
             <button @click="SortCV(users, 'family_name')">
               Family Name &nbsp;
             </button>
@@ -198,7 +198,7 @@ if( (isAuthorized.value as boolean) == true )
               class="pr-[3px] pt-[3px]"
             ><ChevronUpDownIcon class="h-6 inline-flex" /></span>
           </th>
-          <th class="font-poppins font-bold text-white w-[12.5%] bg-[#5aadc2]">
+          <th class="font-poppins font-bold text-white w-[12.5%] bg-primary-500">
             <button @click="SortCV(users, 'role')">
               User Role &nbsp;
             </button>
@@ -215,7 +215,7 @@ if( (isAuthorized.value as boolean) == true )
               class="pr-[3px] pt-[3px]"
             ><ChevronUpDownIcon class="h-6 inline-flex" /></span>
           </th>
-          <th class="font-poppins font-bold text-white bg-[#5aadc2]">
+          <th class="font-poppins font-bold text-white bg-primary-500">
             <button @click="SortCV(users, 'email')">
               User Email &nbsp;
             </button>
@@ -232,15 +232,15 @@ if( (isAuthorized.value as boolean) == true )
               class="pr-[3px] pt-[3px]"
             ><ChevronUpDownIcon class="h-6 inline-flex" /></span>
           </th>
-          <th class="font-poppins font-bold w-[25%] bg-[#5aadc2] text-white">
+          <th class="font-poppins font-bold w-[25%] bg-primary-500 text-white">
             User Editor
           </th>
-          <th class="font-poppins font-bold w-[25%] bg-[#5aadc2] text-white">
+          <th class="font-poppins font-bold w-[25%] bg-primary-500 text-white">
             User Pages
           </th>
           <th
             v-if="isAdmin"
-            class="font-poppins font-bold w-[25%] bg-[#5aadc2] text-white"
+            class="font-poppins font-bold w-[25%] bg-primary-500 text-white"
           >
             Status
           </th>
@@ -266,7 +266,7 @@ if( (isAuthorized.value as boolean) == true )
           </td>
           <td>
             <LinkButton
-              class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
+              class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
               :to="`/EditUser/${item.id}`"
             >
               Edit
@@ -274,7 +274,7 @@ if( (isAuthorized.value as boolean) == true )
           </td>
           <td>
             <LinkButton
-              class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
+              class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
               :to="`/PageList/${item.id}?fetch=user`"
             >
               View
@@ -301,7 +301,7 @@ if( (isAuthorized.value as boolean) == true )
         </tr>
       </tbody>
     </table>
-    <div class="border rounded-b-xl border-[#5aadc2] container mx-auto w-full max-w-[1100px] bg-[#5aadc2] h-[50px]" />
+    <div class="border rounded-b-xl border-primary-500 container mx-auto w-full max-w-[1100px] bg-primary-500 h-[50px]" />
   </div>
   <div class="mb-9 py-7 flex flex-wrap gap-2 place-content-center">
     <div class="px-2 mt-2">

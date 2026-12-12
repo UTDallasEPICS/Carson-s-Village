@@ -43,7 +43,7 @@ const nearLimit = computed(() => !!props.maxlength && charCount.value >= props.m
       v-if="maxlength"
       :id="`${id}-count`"
       class="self-end text-xs font-medium"
-      :class="atLimit ? 'text-red-500' : nearLimit ? 'text-orange-999' : 'text-gray-500'"
+      :class="atLimit ? 'text-red-500' : nearLimit ? 'text-secondary-500' : 'text-gray-500'"
       aria-live="polite"
     >{{ charCount }} / {{ maxlength }}</span>
   </div>

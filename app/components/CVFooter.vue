@@ -66,7 +66,7 @@ const submit = async () => {
           />
         </div>
         <button
-          class="type-button my-4 bg-orange-999 text-white px-4 py-2 rounded-full w-32 grow-0 transition duration-300 hover:bg-green-600"
+          class="type-button my-4 bg-secondary-500 text-white px-4 py-2 rounded-full w-32 grow-0 transition duration-300 hover:bg-green-600"
           type="button"
           @click="submit"
         >
@@ -82,7 +82,7 @@ const submit = async () => {
       </div>
     </div>
     <LinkButton
-      class="absolute bottom-4 mx-auto text-md transition duration-300 bg-orange-999 hover:bg-green-600 left-1/2 -translate-x-1/2 text-white"
+      class="absolute bottom-4 mx-auto text-md transition duration-300 bg-secondary-500 hover:bg-green-600 left-1/2 -translate-x-1/2 text-white"
       to="https://carsonsvillage.org/contact-us/"
     >
       Contact Us

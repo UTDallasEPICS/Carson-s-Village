@@ -115,7 +115,7 @@ const items = computed<NavItem[]>(() => {
           :class="{ 'bg-gray-100 text-black': item.active }"
         >
           <span
-            class="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-sm bg-green-999 opacity-0 transition-opacity group-hover:opacity-100"
+            class="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-sm bg-tertiary-700 opacity-0 transition-opacity group-hover:opacity-100"
             :class="{ 'opacity-100': item.active }"
           />
           <component

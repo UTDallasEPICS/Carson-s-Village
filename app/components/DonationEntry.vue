@@ -160,7 +160,7 @@ const create_checkout_session = async () => {
       <ActionButton
         text="DONATE NOW"
         :disabled="displayAmount < 5"
-        class="mx-auto text-md transition duration-300 bg-orange-999 hover:bg-green-600"
+        class="mx-auto text-md transition duration-300 bg-secondary-500 hover:bg-green-600"
         :class="{'cursor-not-allowed': displayAmount < 5 }"
         @click="create_checkout_session"
       />
