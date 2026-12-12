@@ -1,7 +1,7 @@
 /*
-*	/PageList/cuid
-*	function:	POST
-*	retrive family pages details from database for a family's cuid
+*	/api/family_pages
+*	function:	GET
+*	paginated family pages for a family's cuid
 */
 
 export default defineEventHandler(async event => {
@@ -17,13 +17,19 @@ export default defineEventHandler(async event => {
   const user = session.user
 
   const { family_cuid, page_number} = getQuery(event);
+  const rawPageNumber = Array.isArray(page_number) ? page_number[0] : page_number
+  const pageIndex = Number(rawPageNumber)
+  const skip = Number.isInteger(pageIndex) && pageIndex > 0 ? pageIndex * 12 : 0
 
   if((family_cuid as string) == "0"  || family_cuid == undefined){
-      return []
+      return {
+        Pagination: { total: 0 },
+        data: [],
+      }
   }
 
   if(user.role === "advocate"  || user.role == "admin" || user.familyId == family_cuid as string) {
-    const [count, pagesResult, pagesUnpaginated] = await prisma.$transaction([
+    const [count, pagesResult] = await prisma.$transaction([
       prisma.page.count({ 
         where: {
           familyCuid : family_cuid as string
@@ -33,7 +39,7 @@ export default defineEventHandler(async event => {
         where: {
           familyCuid : family_cuid as string
         },
-        skip: page_number as number * 12,
+        skip,
         take: 12,    
         include: {
           User: true,
@@ -47,31 +53,13 @@ export default defineEventHandler(async event => {
             }
           }
         }
-      }), 
-      prisma.page.findMany({
-        where: {
-          familyCuid : family_cuid as string
-        },
-        include: {
-          User: true,
-          Family: {
-            include: {
-              AdvocateResponsible: {
-                select: {
-                  name: true
-                }
-              }
-            }
-          }
-        }
-      })
+      }),
     ])
 
     return {
       Pagination: {
       total: count },
       data:  pagesResult,
-      raw_data: pagesUnpaginated
     };
   } else {
     throw createError({

@@ -1,7 +1,8 @@
 export default defineNuxtRouteMiddleware(async (to, from) => {
   const { data: session } = await authClient.useSession(useFetch);
+  const role = session.value?.user?.role
 
-  if (!session.value && session.value?.user.role !== 'admin' && session.value?.user.role !== 'advocate') {
+  if (role !== 'admin' && role !== 'advocate') {
     return navigateTo('/Search/?search=')
   }
 })

@@ -31,10 +31,21 @@ const user = computed(() => data.value?.user || null)
 const currentFamilyPageNumber = ref(0)
 const isFamily = computed(() => user.value?.role === "family")
 
-const familyFetch = isFamily.value ? `/api/family/${user.value?.familyId}` : '/api/family';
-const { data: Families } = await useFetch<Family[]>(familyFetch, {
+const familyListUrl = computed(() => {
+  if (isFamily.value) {
+    const familyId = user.value?.familyId
+    return familyId ? `/api/family/${familyId}` : null
+  }
+  return '/api/family'
+})
+
+const { data: Families } = await useFetch<Family[]>(
+  () => familyListUrl.value ?? '',
+  {
     method: 'GET',
     default: () => [],
+    immediate: computed(() => familyListUrl.value !== null),
+    watch: [familyListUrl],
 
     // If 'api/family/:id is fetched, wrap inside array for consistency between apis
     transform: (input) => {
@@ -42,33 +53,68 @@ const { data: Families } = await useFetch<Family[]>(familyFetch, {
     }
 });
 
-const currentFamilyCuid = ref<string>("")
-currentFamilyCuid.value = Families.value?.[0]?.id || "0"
+const currentFamilyCuid = ref("0")
+
+watch(Families, (families) => {
+  const list = families ?? []
+  const selectedStillListed = list.some((family: Family) => family?.id == currentFamilyCuid.value)
+  if (!selectedStillListed) {
+    currentFamilyCuid.value = list[0]?.id || "0"
+  }
+}, { immediate: true })
 
 const currentFamily = computed(() => Families.value?.find((family: Family) => family?.id == currentFamilyCuid.value) || {})
 
-const { data: familyPages } = await useFetch('/api/family_pages', {
+const emptyFamilyPages = () => ({
+  Pagination: { total: 0 },
+  data: [] as Page[],
+})
+
+const familyPagesFetch = useFetch('/api/family_pages', {
   method: 'GET',
   query: { family_cuid: currentFamilyCuid, page_number: currentFamilyPageNumber},
   watch: [currentFamilyCuid, currentFamilyPageNumber],
-  default() {
-    return [] as any;
+  default: emptyFamilyPages,
+  transform: (input) => {
+    if (!input || Array.isArray(input)) {
+      return emptyFamilyPages()
+    }
+    return {
+      Pagination: input.Pagination ?? { total: 0 },
+      data: input.data ?? [],
+    }
   },
 });
 
-const familyPagesLength = computed(() => familyPages.value?.Pagination?.total);
-const currentPageCuid = ref("0");   // Initialize to "0" so default page filter is for all pages
-const currentPage = computed(() => familyPages.value?.raw_data?.find((page: Page) => page?.id == currentPageCuid.value) || {});
+const allFamilyPagesFetch = useFetch<Page[]>('/api/family_pages/all', {
+  method: 'GET',
+  query: { family_cuid: currentFamilyCuid },
+  watch: [currentFamilyCuid],
+  default: () => [] as Page[],
+  transform: (input) => Array.isArray(input) ? input : [],
+});
 
-// ------------------ Donations ---------------------
-const { data: donations } = await useFetch<PageDonation[]>('/api/family_donations', {
+const donationsFetch = useFetch<PageDonation[]>('/api/family_donations', {
   method: 'GET',
   query: { family_cuid: currentFamilyCuid },
   watch: [currentFamilyCuid],
   default() {
-    return [] as any;
+    return [] as PageDonation[];
   },
 });
+
+const [
+  { data: familyPages },
+  { data: allFamilyPages },
+  { data: donations },
+] = await Promise.all([
+  familyPagesFetch,
+  allFamilyPagesFetch,
+  donationsFetch,
+])
+
+const familyPagesLength = computed(() => familyPages.value?.Pagination?.total);
+const currentPageCuid = ref("0");   // Initialize to "0" so default page filter is for all pages
 
 // Interface to simplify rendering of page dropdown filter on donations table
 interface pageDonationsItem {
@@ -77,7 +123,7 @@ interface pageDonationsItem {
   itemDisplay: string;
 };
 const pageDonationsList = computed<pageDonationsItem[]>(() => {
-  const pageItems = familyPages.value?.raw_data.map((page: Page) => {
+  const pageItems = (allFamilyPages.value ?? []).map((page: Page) => {
     return {
       id: page.id,
       name: `${page.page_first_name} ${page.page_last_name}`,
@@ -91,14 +137,17 @@ const pageDonationsList = computed<pageDonationsItem[]>(() => {
     ...pageItems
   ]
 })
-const currentPageDonationItem = computed<pageDonationsItem>(() => pageDonationsList.value.find((item: pageDonationsItem) => item.id === currentPageCuid.value))
+const currentPageDonationItem = computed<pageDonationsItem>(() =>
+  pageDonationsList.value.find((item: pageDonationsItem) => item.id === currentPageCuid.value)
+  ?? { id: "0", name: "All", itemDisplay: "All" }
+)
 
 const pageNameForReport = computed<string>(() => {
   if (currentPageCuid.value === "0") {
     return "all"
   }
   else {
-    return currentPageDonationItem.value?.name
+    return currentPageDonationItem.value.name
       .trim()
       .replaceAll(' ', '_');
   }
@@ -116,6 +165,7 @@ const pageDonations = computed(() => {
 // ------------------ Family Pagination -------------
 watch(currentFamilyCuid, () => {
   currentFamilyPageNumber.value = 0
+  currentPageCuid.value = "0"
 })
 
 const nextPage = () => { 
@@ -192,7 +242,7 @@ const prevPage = () => {
           </th>
         </tr>
         <tr
-          v-for="(item, i) in familyPages.data"
+          v-for="(item, i) in familyPages?.data ?? []"
           :key="i"
           :class="{'bg-gray-200': (i+1) % 2}"
         >
