@@ -102,16 +102,16 @@ const denied = computed(() => error.value?.statusCode === 401)
                 >
                   <thead>
                     <tr>
-                      <th class="font-poppins font-bold p-2 bg-primary-500 text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Family
                       </th>
-                      <th class="font-poppins font-bold p-2 bg-primary-500 text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Page
                       </th>
-                      <th class="font-poppins font-bold p-2 bg-primary-500 text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Goal
                       </th>
-                      <th class="font-poppins font-bold p-2 bg-primary-500 text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Raised
                       </th>
                     </tr>
