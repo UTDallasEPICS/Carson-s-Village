@@ -71,6 +71,9 @@ const familyDonationsAvailable = computed(() => {
   }
   return family.stripeConnectOnboardingStatus === 'complete'
 })
+const showDonationColumn = computed(
+  () => familyDonationsAvailable.value && hasDonationDescription.value,
+)
 const imageData = computed(() => pageDataDB.value?.Images || [])
 const profileImage = computed(() => imageData.value?.find((image: Image) => 
   image.id === pageDataDB.value?.profileImageCuid
@@ -225,11 +228,11 @@ const openCommentPopup = (comment: string) => {
     <!-- Row: scrolling images | donations -->
     <div
       class="grid grid-cols-1 gap-6 pt-5"
-      :class="hasDonationDescription ? 'md:grid-cols-2 md:items-start' : ''"
+      :class="showDonationColumn ? 'md:grid-cols-2 md:items-start' : ''"
     >
       <div
         class="min-w-0 w-full"
-        :class="hasDonationDescription ? '' : 'mx-auto max-w-xl'"
+        :class="showDonationColumn ? '' : 'mx-auto max-w-xl'"
       >
         <ImageCarousel
           v-if="imageData.length > 0"
@@ -237,7 +240,7 @@ const openCommentPopup = (comment: string) => {
         />
       </div>
       <div
-        v-if="familyDonationsAvailable && hasDonationDescription"
+        v-if="showDonationColumn"
         class="min-w-0"
       >
         <div class="flex flex-col pb-5">
