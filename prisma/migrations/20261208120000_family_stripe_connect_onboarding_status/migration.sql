@@ -27,8 +27,8 @@ SET "stripeConnectOnboardingStatus" = 'complete'
 WHERE "acceptingDonations" = 1
   AND "stripe_account_id" IS NOT NULL
   AND NOT EXISTS (
-    SELECT 1 FROM "Page" p
-    WHERE p."familyCuid" = "Family"."id"
+    SELECT 1 FROM "pages" p
+    WHERE p."family_cuid" = "Family"."id"
       AND p."status" = 'Family Stripe Account needs onboarding'
   );
 
