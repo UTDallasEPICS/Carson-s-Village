@@ -4,8 +4,6 @@ import path from 'path'
 import type { Role, StripeConnectOnboardingStatus } from './generated/client'
 import { PrismaClient } from './generated/client'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import { TEXT_LIMITS } from '../shared/utils/textLimits'
-
 const adapter = new PrismaBetterSqlite3({
   url: process.env.DATABASE_URL,
 })
@@ -208,23 +206,14 @@ async function seedStageTestPage(userIdByEmail: Map<string, string>) {
     visitation_date: new Date('2026-01-20T14:00:00.000Z'),
     visitation_location: 'Riverview Community Chapel',
     visitation_address: '1200 Harbor Lane, Springfield, ST 62704',
-    visitation_description: testTextAtLimit(
-      TEXT_LIMITS.page.visitation_description,
-      'visitation_description',
-    ),
+    visitation_description: testTextAtLimit(500, 'visitation_description'),
     funeral_date: new Date('2026-01-21T11:00:00.000Z'),
     funeral_location: 'Springfield Memorial Gardens',
     funeral_address: '88 Willow Path, Springfield, ST 62704',
-    funeral_description: testTextAtLimit(
-      TEXT_LIMITS.page.funeral_description,
-      'funeral_description',
-    ),
-    obituary: testTextAtLimit(TEXT_LIMITS.page.obituary, 'obituary'),
+    funeral_description: testTextAtLimit(500, 'funeral_description'),
+    obituary: testTextAtLimit(5000, 'obituary'),
     donation_goal: 0,
-    donation_description: testTextAtLimit(
-      TEXT_LIMITS.page.donation_description,
-      'donation_description',
-    ),
+    donation_description: testTextAtLimit(500, 'donation_description'),
     amount_raised: 0,
     userCuid: userId,
     profileImageCuid: STAGE_SEED_IMAGE_IDS[0],
@@ -265,7 +254,7 @@ async function seedStageTestPage(userIdByEmail: Map<string, string>) {
         pageCuid: STAGE_TEST_PAGE_ID,
         familyCuid: STAGE_TEST_FAMILY_ID,
         name: spec.name,
-        reply: testTextAtLimit(TEXT_LIMITS.reply.reply, spec.label),
+        reply: testTextAtLimit(1000, spec.label),
         date: new Date(`2026-01-${16 + index}T10:00:00.000Z`),
         suspended: false,
       },
