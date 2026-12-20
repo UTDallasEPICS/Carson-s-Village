@@ -5,6 +5,12 @@ import { assertTextLimits } from '~~/server/utils/textLimits'
 
 const runtime = useRuntimeConfig()
 
+const betterAuthUrl = String(
+  runtime.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || '',
+)
+  .trim()
+  .replace(/\/+$/, '')
+
 /*
 *	/Page/cuid
 *	function:	POST
@@ -69,8 +75,8 @@ export default defineEventHandler(async event => {
           comments: body.comments,
         },
       },
-      success_url: `${runtime.BASEURL}Page/${body.pageCuid}?donation=success`,
-      cancel_url: `${runtime.BASEURL}Page/${body.pageCuid}`,
+      success_url: `${betterAuthUrl}/Page/${body.pageCuid}?donation=success`,
+      cancel_url: `${betterAuthUrl}/Page/${body.pageCuid}`,
     },
     {
       stripeAccount: `${page?.Family.stripe_account_id}`

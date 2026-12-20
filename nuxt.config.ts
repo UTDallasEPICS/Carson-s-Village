@@ -6,7 +6,6 @@ export default defineNuxtConfig({
   css: ["~/assets/css/main.css"],
 
   runtimeConfig: {
-    BASEURL: '',
     ISSUER: '',
     STRIPE_SECRET: '',
     STRIPE_WEBHOOK_SECRET: '',

@@ -159,19 +159,19 @@
       <div class="flex items-center justify-between gap-4">
         <div class="flex items-center pl-3 gap-8 font-bold">
           <div
-            :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'active'}"
+            :class="{'text-secondary-500 underline underline-offset-2 decoration-2': pageFilter === 'active'}"
             @click="pageFilter = 'active'"
           >
             Active
           </div>
           <div
-            :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'archived'}"
+            :class="{'text-secondary-500 underline underline-offset-2 decoration-2': pageFilter === 'archived'}"
             @click="pageFilter = 'archived'"
           >
             Archived
           </div>
           <div
-            :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'all'}"
+            :class="{'text-secondary-500 underline underline-offset-2 decoration-2': pageFilter === 'all'}"
             @click="pageFilter = 'all'"
           >
             All
@@ -180,7 +180,7 @@
         <div class="flex shrink-0 items-center gap-4 mr-16">
           <button
             type="button"
-            class="text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+            class="text-white px-4 py-2 rounded-full transition duration-300 bg-secondary-500 hover:bg-green-600"
             @click="summaryOpen = true"
           >
             Summary
@@ -257,28 +257,28 @@
       <table class="w-full border-spacing-[0] border-collapse text-center">
         <thead style="color: white;">
           <tr>
-            <th class="bg-[#5aadc2] p-4 rounded-tl-xl">
+            <th class="bg-primary-500 p-4 rounded-tl-xl">
               Page Name
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-primary-500 p-4">
               Advocate
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-primary-500 p-4">
               Goal Met
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-primary-500 p-4">
               Start Date
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-primary-500 p-4">
               Donations
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-primary-500 p-4">
               Donated
             </th>
-            <th class="bg-[#5aadc2] p-4">
+            <th class="bg-primary-500 p-4">
               Goal
             </th>
-            <th class="bg-[#5aadc2] p-4 rounded-tr-xl">
+            <th class="bg-primary-500 p-4 rounded-tr-xl">
               Goal Date
             </th>
           </tr>
@@ -320,7 +320,7 @@
         </tbody>
       </table>
       </div>
-      <div class="border rounded-b-xl border-[#5aadc2] w-full bg-[#5aadc2] h-[50px]" />
+      <div class="border rounded-b-xl border-primary-500 w-full bg-primary-500 h-[50px]" />
     </div>
   </div>
   
@@ -329,7 +329,7 @@
     <div class="ml-10">
       <button
         type="button"
-        class="transition text-white font-bold rounded-[100px] duration-300 bg-orange-999 hover:bg-green-600 px-6 py-2 cursor-pointer border-0 bg-orange-999"
+        class="transition text-white font-bold rounded-[100px] duration-300 bg-secondary-500 hover:bg-green-600 px-6 py-2 cursor-pointer border-0 bg-secondary-500"
         @click="downloadFamilyReport(selectionPages, familyNameForReport)"
       >
         Download
@@ -390,7 +390,7 @@
       </dl>
       <button
         type="button"
-        class="mt-4 text-white px-4 py-2 rounded-full transition duration-300 bg-orange-999 hover:bg-green-600"
+        class="mt-4 text-white px-4 py-2 rounded-full transition duration-300 bg-secondary-500 hover:bg-green-600"
         @click="summaryOpen = false"
       >
         Close

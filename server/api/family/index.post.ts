@@ -32,10 +32,12 @@ export default defineEventHandler(async event => {
 
   if(user.role === "advocate" || user.role === "admin") {
     try {
+      const donationsEnabled = acceptingDonations ?? true
       const queryRes = await prisma.family.create({
         data: {
           family_name: family_name,
-          acceptingDonations: acceptingDonations ?? true,
+          acceptingDonations: donationsEnabled,
+          stripeConnectOnboardingStatus: donationsEnabled ? 'pending' : 'not_required',
           AdvocateResponsible: {
             connect: {
               id: user.id

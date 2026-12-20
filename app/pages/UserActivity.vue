@@ -11,7 +11,7 @@ const denied = computed(() => error.value?.statusCode === 401)
 <template>
   <div>
     <h1
-      class="text-white w-full m-0 text-3xl font-poppins font-bold text-center drop-shadow-sm p-10 sm:text-5xl text-shadow-[3px_3px_4px_rgb(0_0_0_/_0.25)] bg-[#5aadc2]"
+      class="text-white w-full m-0 text-3xl font-poppins font-bold text-center drop-shadow-sm p-10 sm:text-5xl text-shadow-[3px_3px_4px_rgb(0_0_0_/_0.25)] bg-primary-500"
     >
       User activity
     </h1>
@@ -37,25 +37,25 @@ const denied = computed(() => error.value?.statusCode === 401)
         Active users: {{ data.activeUserCount }}
       </p>
 
-      <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden text-center">
+      <table class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-primary-500 overflow-hidden text-center">
         <thead>
           <tr>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Name
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Email
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Active
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Families
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Pages
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Total raised
             </th>
           </tr>
@@ -66,29 +66,29 @@ const denied = computed(() => error.value?.statusCode === 401)
             :key="advocate.id"
           >
             <tr>
-              <td class="p-2 border-b border-[#5aadc2]">
+              <td class="p-2 border-b border-primary-500">
                 {{ advocate.name }}
               </td>
-              <td class="p-2 border-b border-[#5aadc2]">
+              <td class="p-2 border-b border-primary-500">
                 {{ advocate.email }}
               </td>
-              <td class="p-2 border-b border-[#5aadc2]">
+              <td class="p-2 border-b border-primary-500">
                 {{ advocate.isActive ? 'Yes' : 'No' }}
               </td>
-              <td class="p-2 border-b border-[#5aadc2]">
+              <td class="p-2 border-b border-primary-500">
                 {{ advocate.familyCount }}
               </td>
-              <td class="p-2 border-b border-[#5aadc2]">
+              <td class="p-2 border-b border-primary-500">
                 {{ advocate.pageCount }}
               </td>
-              <td class="p-2 border-b border-[#5aadc2]">
+              <td class="p-2 border-b border-primary-500">
                 {{ donationFormat(advocate.totalRaisedCents) }}
               </td>
             </tr>
             <tr>
               <td
                 colspan="6"
-                class="p-2 border-b border-[#5aadc2]"
+                class="p-2 border-b border-primary-500"
               >
                 <p
                   v-if="advocate.pages.length === 0"
@@ -102,16 +102,16 @@ const denied = computed(() => error.value?.statusCode === 401)
                 >
                   <thead>
                     <tr>
-                      <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Family
                       </th>
-                      <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Page
                       </th>
-                      <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Goal
                       </th>
-                      <th class="font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+                      <th class="font-poppins font-bold p-2 bg-primary-700 text-white">
                         Raised
                       </th>
                     </tr>
@@ -141,7 +141,7 @@ const denied = computed(() => error.value?.statusCode === 401)
           </template>
         </tbody>
       </table>
-      <div class="border rounded-b-xl border-[#5aadc2] w-full bg-[#5aadc2] h-[50px] mb-8" />
+      <div class="border rounded-b-xl border-primary-500 w-full bg-primary-500 h-[50px] mb-8" />
 
       <h2 class="mb-3 text-xl font-poppins font-bold">
         No activity in 180 days
@@ -154,20 +154,20 @@ const denied = computed(() => error.value?.statusCode === 401)
       </p>
       <table
         v-else
-        class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-[#5aadc2] overflow-hidden text-center"
+        class="table-auto w-full border-separate border-spacing-0 rounded-t-xl border border-primary-500 overflow-hidden text-center"
       >
         <thead>
           <tr>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Name
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Email
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Role
             </th>
-            <th class="h-[50px] font-poppins font-bold p-2 bg-[#5aadc2] text-white">
+            <th class="h-[50px] font-poppins font-bold p-2 bg-primary-500 text-white">
               Last active
             </th>
           </tr>
@@ -177,16 +177,16 @@ const denied = computed(() => error.value?.statusCode === 401)
             v-for="candidate in data.inactiveCandidates"
             :key="candidate.id"
           >
-            <td class="p-2 border-b border-[#5aadc2]">
+            <td class="p-2 border-b border-primary-500">
               {{ candidate.name }}
             </td>
-            <td class="p-2 border-b border-[#5aadc2]">
+            <td class="p-2 border-b border-primary-500">
               {{ candidate.email }}
             </td>
-            <td class="p-2 border-b border-[#5aadc2]">
+            <td class="p-2 border-b border-primary-500">
               {{ candidate.role }}
             </td>
-            <td class="p-2 border-b border-[#5aadc2]">
+            <td class="p-2 border-b border-primary-500">
               {{ candidate.lastActiveAt ? dateFormat(candidate.lastActiveAt) : 'Never' }}
             </td>
           </tr>
@@ -194,7 +194,7 @@ const denied = computed(() => error.value?.statusCode === 401)
       </table>
       <div
         v-if="data.inactiveCandidates.length > 0"
-        class="border rounded-b-xl border-[#5aadc2] w-full bg-[#5aadc2] h-[50px]"
+        class="border rounded-b-xl border-primary-500 w-full bg-primary-500 h-[50px]"
       />
     </div>
   </div>

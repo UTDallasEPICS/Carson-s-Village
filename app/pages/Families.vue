@@ -194,7 +194,7 @@ const prevPage = () => {
       <button
         type="button"
         class="text-white px-4 py-2 rounded-full transition duration-300"
-        :class="activeTab === 'active' ? 'bg-green-600' : 'bg-orange-999 hover:bg-green-600'"
+        :class="activeTab === 'active' ? 'bg-green-600' : 'bg-secondary-500 hover:bg-green-600'"
         @click="setTab('active')"
       >
         Active families
@@ -202,7 +202,7 @@ const prevPage = () => {
       <button
         type="button"
         class="text-white px-4 py-2 rounded-full transition duration-300"
-        :class="activeTab === 'deactivated' ? 'bg-green-600' : 'bg-orange-999 hover:bg-green-600'"
+        :class="activeTab === 'deactivated' ? 'bg-green-600' : 'bg-secondary-500 hover:bg-green-600'"
         @click="setTab('deactivated')"
       >
         Deactivated families
@@ -210,7 +210,7 @@ const prevPage = () => {
       <button
         type="button"
         class="text-white px-4 py-2 rounded-full transition duration-300"
-        :class="activeTab === 'pending' ? 'bg-green-600' : 'bg-orange-999 hover:bg-green-600'"
+        :class="activeTab === 'pending' ? 'bg-green-600' : 'bg-secondary-500 hover:bg-green-600'"
         @click="setTab('pending')"
       >
         Pending families
@@ -230,39 +230,39 @@ const prevPage = () => {
       <thead>
         <tr class="text-white">
           <th
-            class="font-poppins font-bold cursor-pointer p-2 bg-[#5aadc2] rounded-tl-3xl w-1/4 overflow-hidden"
+            class="font-poppins font-bold cursor-pointer p-2 bg-primary-500 rounded-tl-3xl w-1/4 overflow-hidden"
             @click="SortCV(all_families, 'family_name')"
           >
             <label>Family Name &nbsp;</label>
           </th>
           <th
-            class="font-poppins font-bold cursor-pointer w-[27.5%] bg-[#5aadc2]"
+            class="font-poppins font-bold cursor-pointer w-[27.5%] bg-primary-500"
             @click="SortCV(all_families, 'advocate_responsible')"
           >
             <label>Advocate Responsible &nbsp;</label>
           </th>
           <th
-            class="font-poppins font-bold cursor-pointer w-[15%] bg-[#5aadc2]"
+            class="font-poppins font-bold cursor-pointer w-[15%] bg-primary-500"
             @click="SortCV(all_families, '_count_family_members')"
           >
             <label>Family Members &nbsp;</label>
           </th>
           <th
-            class="font-poppins font-bold cursor-pointer w-[15%] bg-[#5aadc2]"
+            class="font-poppins font-bold cursor-pointer w-[15%] bg-primary-500"
             @click="SortCV(all_families, '_count_pages')"
           >
             <label>Pages &nbsp;</label>
           </th>
           <th
-            class="font-poppins font-bold cursor-pointer w-[12%] bg-[#5aadc2]"
+            class="font-poppins font-bold cursor-pointer w-[12%] bg-primary-500"
             @click="SortCV(all_families, 'stripe_account_id')"
           >
             <label>Stripe &nbsp;</label>
           </th>
-          <th class="font-poppins font-bold w-1/4 bg-[#5aadc2]" :class="{'rounded-tr-3xl': !isAdmin}">
+          <th class="font-poppins font-bold w-1/4 bg-primary-500" :class="{'rounded-tr-3xl': !isAdmin}">
             {{ "Editor" }}
           </th>
-          <th v-if="isAdmin" class="font-poppins font-bold w-1/4 bg-[#5aadc2] rounded-tr-3xl">
+          <th v-if="isAdmin" class="font-poppins font-bold w-1/4 bg-primary-500 rounded-tr-3xl">
             Status
           </th>
         </tr>
@@ -291,7 +291,7 @@ const prevPage = () => {
           </td>
           <td>
             <LinkButton
-              class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
+              class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
               :to="`/EditFamily/${item.id}`"
             >
               Edit
@@ -325,16 +325,16 @@ const prevPage = () => {
     >
       <thead>
         <tr class="text-white">
-          <th class="font-poppins font-bold p-2 bg-[#5aadc2] rounded-tl-3xl">
+          <th class="font-poppins font-bold p-2 bg-primary-500 rounded-tl-3xl">
             Invitee
           </th>
-          <th class="font-poppins font-bold p-2 bg-[#5aadc2]">
+          <th class="font-poppins font-bold p-2 bg-primary-500">
             Requester
           </th>
-          <th class="font-poppins font-bold p-2 bg-[#5aadc2]">
+          <th class="font-poppins font-bold p-2 bg-primary-500">
             Submitted
           </th>
-          <th class="font-poppins font-bold p-2 bg-[#5aadc2] rounded-tr-3xl"></th>
+          <th class="font-poppins font-bold p-2 bg-primary-500 rounded-tr-3xl"></th>
         </tr>
         <tr
           v-for="(item, i) in pendingReferrals"
@@ -353,7 +353,7 @@ const prevPage = () => {
           <td>
             <button
               type="button"
-              class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 text-white whitespace-nowrap flex flex-row mx-auto py-[14px] px-[24px] gap-[10px] rounded-full font-bold"
+              class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600 text-white whitespace-nowrap flex flex-row mx-auto py-[14px] px-[24px] gap-[10px] rounded-full font-bold"
               @click="openReferralPopup(item)"
             >
               Review
@@ -368,7 +368,7 @@ const prevPage = () => {
     >
       No pending family referrals.
     </p>
-    <div class="container mx-auto w-auto sm:w-[1400px] bg-[#5aadc2] h-[50px] rounded-b-3xl" />
+    <div class="container mx-auto w-auto sm:w-[1400px] bg-primary-500 h-[50px] rounded-b-3xl" />
   </div>
   <div class="mb-9 py-7 flex flex-wrap gap-2 place-content-center">
     <div class="px-2 mt-2">

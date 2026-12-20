@@ -163,19 +163,19 @@ await getDataAdminAdvocate()
 <template>
   <div class="flex mt-5 pl-3 gap-8 font-bold">
     <div
-      :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'active'}"
+      :class="{'text-secondary-500 underline underline-offset-2 decoration-2': pageFilter === 'active'}"
       @click="pageFilter = 'active'"
     >
       Active
     </div>
     <div
-      :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'archived'}"
+      :class="{'text-secondary-500 underline underline-offset-2 decoration-2': pageFilter === 'archived'}"
       @click="pageFilter = 'archived'"
     >
       Archived
     </div>
     <div
-      :class="{'text-orange-999 underline underline-offset-2 decoration-2': pageFilter === 'all'}"
+      :class="{'text-secondary-500 underline underline-offset-2 decoration-2': pageFilter === 'all'}"
       @click="pageFilter = 'all'"
     >
       All
@@ -220,34 +220,34 @@ await getDataAdminAdvocate()
     <table class="table-auto">
       <thead>
         <tr>
-          <th class="font-poppins font-bold p-2 bg-blue-999 text-white overflow-hidden rounded-tl-3xl w-[20%]">
+          <th class="font-poppins font-bold p-2 bg-primary-500 text-white overflow-hidden rounded-tl-3xl w-[20%]">
             Page Name
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[10%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[10%]">
             Creating User
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[10%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[10%]">
             Advocate
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[10%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[10%]">
             Family
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[10%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[10%]">
             Total Donated
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[20%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[20%]">
             Creation Date
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[20%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[20%]">
             Donation Deadline
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white">
+          <th class="font-poppins font-bold bg-primary-500 text-white">
             Donation Goal
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white w-[15%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white w-[15%]">
             {{ "Page Editor" }}
           </th>
-          <th class="font-poppins font-bold bg-blue-999 text-white rounded-tr-3xl w-[25%]">
+          <th class="font-poppins font-bold bg-primary-500 text-white rounded-tr-3xl w-[25%]">
             {{ "Family Page" }}
           </th>
         </tr>
@@ -287,7 +287,7 @@ await getDataAdminAdvocate()
           </td>
           <td>
             <LinkButton
-              class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
+              class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
               :to="`/EditPage/${item.id}`"
             >
               Edit
@@ -295,7 +295,7 @@ await getDataAdminAdvocate()
           </td>
           <td>
             <LinkButton
-              class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
+              class="sm:my-2 transition duration-300 bg-secondary-500 hover:bg-green-600 whitespace-nowrap flex flex-row py-[14px] px-[24px] gap-[10px]"
               :to="`/Page/${item.id}`"
             >
               View
@@ -304,7 +304,7 @@ await getDataAdminAdvocate()
         </tr>
       </tbody>
     </table>
-    <div class="w-full max-w-[1200px] h-[50px] rounded-b-3xl bg-blue-999" />
+    <div class="w-full max-w-[1200px] h-[50px] rounded-b-3xl bg-primary-500" />
   </div>
   <div class="mb-9 py-7 flex flex-wrap gap-2 place-content-center">
     <div class="px-2 mt-2">

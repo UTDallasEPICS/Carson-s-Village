@@ -95,6 +95,7 @@ const profile_image = ref("")
 const toggleFiddlyBit = ref(true)
 const familyCuid = ref("")
 const disableCriteria = computed(() => !page.value?.page_first_name || !page.value?.page_last_name || (!familyCuid.value && isAdvocate.value) )
+const isPageActive = computed(() => page.value.status?.toLowerCase() === 'active')
 const errorInPage = ref(false)
 
 // Fetch family data, and set to empty array if not authorized
@@ -137,6 +138,41 @@ const save = async () => {
     console.error("Failed to save changes to page:", e)
   }
 };
+
+const togglePageArchive = async () => {
+  if (page.value.id === '0') return
+
+  const archiving = isPageActive.value
+  const confirmed = confirm(
+    archiving
+      ? 'Are you sure you want to deactivate this page?'
+      : 'Are you sure you want to reactivate this page?',
+  )
+  if (!confirmed) return
+
+  const nextStatus = archiving ? 'inactive' : 'active'
+  const resolvedFamilyCuid = isAdvocate.value
+    ? familyCuid.value
+    : (user.value?.familyId as string)
+
+  try {
+    await $fetch('/api/page', {
+      method: 'PUT',
+      body: {
+        id: page.value.id,
+        userCuid: page.value.userCuid,
+        familyCuid: page.value.familyCuid || resolvedFamilyCuid,
+        status: nextStatus,
+      },
+    })
+    page.value.status = nextStatus
+    errorInPage.value = false
+  } catch (e) {
+    errorInPage.value = true
+    console.error('Failed to update page status:', e)
+  }
+}
+
 const currentFamily = computed(() => allFamilies.value?.find(({ id }: Family) => id == familyCuid.value) || {});
 
 // Method to populate the form when editing a pre-existing page
@@ -217,7 +253,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
     </form>
     <br>
     <div>
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Personal Information</CVLegend>
       </div>
       <div class="py-4 grid sm:grid-cols-3">
@@ -297,7 +333,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
         v-model:images="page.Images"
         :page-cuid="page.id"
       />
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <legend class="ml-4 sm:py-1 font-bold text-shadow-[3px_3px_4px_rgba(0,0,0,0.25)]">
           Profile Image Selection
         </legend>
@@ -415,7 +451,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
       </div>
 -->
 
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Visitation Information</CVLegend>
       </div>
       <div class="py-4 grid sm:grid-cols-3">
@@ -466,7 +502,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           />
         </div>
       </div>
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Funeral Information</CVLegend>
       </div>
       <div class="py-4 grid sm:grid-cols-3">
@@ -530,7 +566,7 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           />
         </div>
       </div>
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Fundraising Information</CVLegend>
       </div>
       <div class="py-4 grid sm:grid-cols-3">
@@ -579,9 +615,48 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
           />
         </div>
       </div>
+
+      <!-- Action Button -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <ActionButton
+            text="Save"
+            :disabled="disableCriteria"
+            class="shrink-0 transition duration-300 bg-secondary-500 hover:bg-green-600 disabled:bg-orange-800 disabled:cursor-not-allowed"
+            @click="save"
+          />
+          <LinkButton
+            v-if="page.id != 0"
+            :to="`/Page/${page.id}`"
+            class="mx-0 shrink-0 !px-6 !py-3 transition duration-300 bg-secondary-500 hover:bg-green-600"
+          >
+            View Page
+          </LinkButton>
+        </div>
+        <div class="flex shrink-0 items-center">
+          <ActionButton
+            v-if="page.id != 0"
+            :text="isPageActive ? 'Archive' : 'Reactivate'"
+            type="button"
+            class="shrink-0 transition duration-300"
+            :class="isPageActive ? 'bg-red-600 hover:bg-red-700' : 'bg-secondary-500 hover:bg-green-600'"
+            @click="togglePageArchive"
+          />
+        </div>
+      </div>
+      <div
+        v-if="errorInPage"
+        class="py-4 grid sm:grid-cols-3 text-red-500"
+      >
+        <CVLabel for="error">
+          Error in Creating/Editing page in the system.
+        </CVLabel>
+      </div>
+
+      <!-- Comment Moderation Section -->
       <div
         v-if="replies?.length"
-        class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999"
+        class="rounded-md mt-10 mb-2 md:h-12 text-center sm:text-start text-white bg-primary-500 flex items-center"
       >
         <CVLegend>Comment Moderation</CVLegend>
       </div>
@@ -602,42 +677,6 @@ const onResize = ({ width, height }: { width: number, height: number }) => {
             @update:suspend="updateSuspendButton"
           />
         </div>
-      </div>
-      <div class="ml-9 mb-9 py-7 flex flex-wrap gap-2">
-        <div class="px-2 mt-2">
-          <ActionButton
-            text="Save"
-            :disabled="disableCriteria"
-            class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600 disabled:bg-orange-800 disabled:cursor-not-allowed"
-            @click="save"
-          />
-        </div>
-        <div class="py-2 mt-2">
-          <LinkButton
-            v-if="page.id != 0"
-            :to="`/Page/${page.id}`"
-            class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600"
-          >
-            View Page
-          </LinkButton>
-        </div>
-        <div class="p-2 pt-6 mt-2 sm:pt-2 sm:ml-auto sm:mr-6">
-          <LinkButton
-            v-if="page.id != 0"
-            to="#"
-            class="sm:my-2 transition duration-300 bg-orange-999 hover:bg-green-600"
-          >
-            Delete Page
-          </LinkButton>
-        </div>
-      </div>
-      <div
-        v-if="errorInPage"
-        class="py-4 grid sm:grid-cols-3 text-red-500"
-      >
-        <CVLabel for="error">
-          Error in Creating/Editing page in the system.
-        </CVLabel>
       </div>
     </div>
   </CVContainer>

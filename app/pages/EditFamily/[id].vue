@@ -306,7 +306,7 @@ const reactivateFamily = async () => {
     <form class="p-3 rounded bg-gray-50">
       <TitleComp>Invite Family</TitleComp>
       <br>
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Referral Information</CVLegend>
       </div>
       <div class="py-4 grid sm:grid-cols-3">
@@ -365,12 +365,12 @@ const reactivateFamily = async () => {
       <div class="flex justify-between ml-9 mr-10 mt-6">
         <ActionButton
           text="Submit Referral"
-          class="transition duration-300 bg-orange-999 hover:bg-green-600"
+          class="transition duration-300 bg-secondary-500 hover:bg-green-600"
           @click="submitReferral"
         />
       </div>
 
-      <div class="information rounded-md mx-9 mt-10 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="information rounded-md mx-9 mt-10 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Your Referral Requests</CVLegend>
       </div>
       <div class="mx-9 sm:mr-11 py-4 overflow-x-auto">
@@ -380,16 +380,16 @@ const reactivateFamily = async () => {
         >
           <thead>
             <tr class="text-white">
-              <th class="font-poppins font-bold p-2 bg-[#5aadc2] rounded-tl-3xl">
+              <th class="font-poppins font-bold p-2 bg-primary-500 rounded-tl-3xl">
                 Invitee
               </th>
-              <th class="font-poppins font-bold p-2 bg-[#5aadc2]">
+              <th class="font-poppins font-bold p-2 bg-primary-500">
                 Email
               </th>
-              <th class="font-poppins font-bold p-2 bg-[#5aadc2]">
+              <th class="font-poppins font-bold p-2 bg-primary-500">
                 Status
               </th>
-              <th class="font-poppins font-bold p-2 bg-[#5aadc2] rounded-tr-3xl">
+              <th class="font-poppins font-bold p-2 bg-primary-500 rounded-tr-3xl">
                 Submitted
               </th>
             </tr>
@@ -429,7 +429,7 @@ const reactivateFamily = async () => {
     <form class="p-3 rounded bg-gray-50">
       <TitleComp>Family Creation</TitleComp>
       <br>
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Family Information</CVLegend>
       </div>
       <div class="py-4 grid sm:grid-cols-3">
@@ -513,7 +513,7 @@ const reactivateFamily = async () => {
       </div>
 
       <!-- Donation Settings -->
-      <div class="information rounded-md mx-9 mt-6 text-center sm:text-start text-white bg-blue-999">
+      <div class="information rounded-md mx-9 mt-6 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>Donation Settings</CVLegend>
       </div>
       <div class="mt-2 mb-6 grid sm:grid-cols-3">
@@ -535,7 +535,7 @@ const reactivateFamily = async () => {
 
       <!-- Family Members Section -->
       <div v-if="id !== '0' && data_family.FamilyMembers && data_family.FamilyMembers.length > 0">
-        <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+        <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
           <CVLegend>Family Members</CVLegend>
         </div>
         <div class="mx-9 sm:col-span-2 sm:mr-11 py-4">
@@ -564,7 +564,7 @@ const reactivateFamily = async () => {
         </div>
       </div>
 
-      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-blue-999">
+      <div class="information rounded-md mx-9 my-2 text-center sm:text-start text-white bg-primary-500">
         <CVLegend>New User Information</CVLegend>
       </div>
       <p
@@ -629,7 +629,7 @@ const reactivateFamily = async () => {
       <div class="flex justify-between ml-9 mr-10 mt-6">
         <ActionButton
           text="Save"
-          class="transition duration-300 bg-orange-999 hover:bg-green-600"
+          class="transition duration-300 bg-secondary-500 hover:bg-green-600"
           @click="createFamily()"
         />
         <template v-if="canManageFamily && id !== '0'">

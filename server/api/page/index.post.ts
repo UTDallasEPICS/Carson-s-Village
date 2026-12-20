@@ -40,7 +40,10 @@ export default defineEventHandler(async event => {
         }
       })
 
-      data.status = family?.stripe_account_id ? 'active' : 'no family stripe account'
+      data.status =
+        family?.stripeConnectOnboardingStatus === 'complete' && family?.stripe_account_id
+          ? 'active'
+          : 'no family stripe account'
       // Creates a new entry in the database in the page model to a specfic user
       const queryRes = await prisma.page.create({
         data: {

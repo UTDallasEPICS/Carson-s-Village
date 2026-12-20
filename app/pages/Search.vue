@@ -135,7 +135,7 @@ const searchOnEnter = () => {
     <table class="w-full">
       <thead>
         <tr class="text-white">
-          <th class="px-8 bg-[#5aadc2] rounded-tl-3xl items-center justify-center w-1/3">
+          <th class="px-8 bg-primary-500 rounded-tl-3xl items-center justify-center w-1/3">
             <button @click="SortCV(pages, 'page_last_name')">
               Page &nbsp;
             </button>
@@ -152,7 +152,7 @@ const searchOnEnter = () => {
               class="pr-1 pt-1"
             ><ChevronUpDownIcon class="h-6 inline-flex" /></span>
           </th>
-          <th class="px-8 bg-[#5aadc2] justify-center w-1/3">
+          <th class="px-8 bg-primary-500 justify-center w-1/3">
             <button @click="SortCV(pages, 'donation_goal')">
               Donation Goal &nbsp;
             </button>
@@ -169,7 +169,7 @@ const searchOnEnter = () => {
               class="pr-1 pt-1"
             ><ChevronUpDownIcon class="h-6 inline-flex" /></span>
           </th>
-          <th class="px-8 bg-[#5aadc2] rounded-tr-3xl justify-center w-1/3">
+          <th class="px-8 bg-primary-500 rounded-tr-3xl justify-center w-1/3">
             <button @click="SortCV(pages, 'deadline')">
               Deadline &nbsp;
             </button>

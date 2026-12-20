@@ -41,7 +41,7 @@
       </div>
       <button
         type="button"
-        class="shrink-0 text-red-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+        class="shrink-0 text-red-700 transition hover:text-secondary-500 font-bold text-xl leading-none"
         aria-label="Dismiss"
         @click="showStripeToast = false"
       >
@@ -68,17 +68,17 @@ const requireOnboarding = ref(false)
 const showStripeToast = ref(true)
 const stripeOnboardingUrl = ref('')
 
-const { data: family, error: familyError } = await useFetch(() => `/api/family/${session.value?.user?.familyId}`, {
-  method: 'GET',
-  immediate: !!session.value?.user?.familyId
-})
+const { data: stripeOnboardingStatus, error: stripeOnboardingError } = await useFetch(
+  () => '/api/stripe/onboarding_status',
+  {
+    method: 'GET',
+    immediate: !!session.value?.user?.familyId,
+  },
+)
 
 watchEffect(() => {
-  if (!familyError.value && family.value?.acceptingDonations && !family.value?.stripe_account_id) {
-    requireOnboarding.value = true
-  } else {
-    requireOnboarding.value = false
-  }
+  requireOnboarding.value =
+    !stripeOnboardingError.value && stripeOnboardingStatus.value?.needsOnboarding
 })
 
 watch(requireOnboarding, async (needed) => {
@@ -87,7 +87,8 @@ watch(requireOnboarding, async (needed) => {
     return
   }
   try {
-    stripeOnboardingUrl.value = await $fetch<string>('/api/stripe/create_account')
+    const url = await $fetch<string>('/api/stripe/create_account')
+    stripeOnboardingUrl.value = url && url !== '/' ? url : ''
   } catch (error) {
     console.error('Failed to fetch Stripe onboarding URL', error)
   }

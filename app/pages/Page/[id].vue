@@ -61,6 +61,19 @@ const donated_percentage = computed(() => {
 })
 const comments = computed(() => pageDataDB.value?.PageDonations)
 const hasDonationDescription = computed(() => Boolean(pageDataDB.value?.donation_description?.trim()))
+const familyDonationsAvailable = computed(() => {
+  const family = pageDataDB.value?.Family
+  if (!family?.acceptingDonations) {
+    return false
+  }
+  if (!family.stripe_account_id) {
+    return false
+  }
+  return family.stripeConnectOnboardingStatus === 'complete'
+})
+const showDonationColumn = computed(
+  () => familyDonationsAvailable.value && hasDonationDescription.value,
+)
 const imageData = computed(() => pageDataDB.value?.Images || [])
 const profileImage = computed(() => imageData.value?.find((image: Image) => 
   image.id === pageDataDB.value?.profileImageCuid
@@ -129,6 +142,7 @@ const openCommentPopup = (comment: string) => {
 
 <template>
   <DonationEntryPopup
+    v-if="familyDonationsAvailable"
     v-model:displayDonationPopup="displayDonationPopup"
     :amount_raised="pageDataDB?.amount_raised"
     :donation_goal="pageDataDB?.donation_goal"
@@ -158,7 +172,7 @@ const openCommentPopup = (comment: string) => {
   >
     <button
       type="button"
-      class="mt-1 h-[50px] rounded-[100px] bg-orange-999 px-6 pt-3 pb-3 font-bold text-white transition duration-300 hover:bg-green-600 sm:px-9"
+      class="mt-1 h-[50px] rounded-[100px] bg-secondary-500 px-6 pt-3 pb-3 font-bold text-white transition duration-300 hover:bg-green-600 sm:px-9"
       @click.prevent="handleArchive()"
     >
       {{ isActive ? "Archive" : "Reactivate" }}
@@ -192,7 +206,7 @@ const openCommentPopup = (comment: string) => {
       </div>
       <button
         type="button"
-        class="shrink-0 text-teal-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+        class="shrink-0 text-teal-700 transition hover:text-secondary-500 font-bold text-xl leading-none"
         aria-label="Dismiss"
         @click="dismissDonationSuccessNote"
       >
@@ -214,11 +228,11 @@ const openCommentPopup = (comment: string) => {
     <!-- Row: scrolling images | donations -->
     <div
       class="grid grid-cols-1 gap-6 pt-5"
-      :class="hasDonationDescription ? 'md:grid-cols-2 md:items-start' : ''"
+      :class="showDonationColumn ? 'md:grid-cols-2 md:items-start' : ''"
     >
       <div
         class="min-w-0 w-full"
-        :class="hasDonationDescription ? '' : 'mx-auto max-w-xl'"
+        :class="showDonationColumn ? '' : 'mx-auto max-w-xl'"
       >
         <ImageCarousel
           v-if="imageData.length > 0"
@@ -226,7 +240,7 @@ const openCommentPopup = (comment: string) => {
         />
       </div>
       <div
-        v-if="pageDataDB?.Family?.acceptingDonations && hasDonationDescription"
+        v-if="showDonationColumn"
         class="min-w-0"
       >
         <div class="flex flex-col pb-5">
@@ -246,7 +260,7 @@ const openCommentPopup = (comment: string) => {
               <ActionButton
                 text="DONATE NOW"
                 name="submit"
-                class="mx-auto w-full text-md transition duration-300 bg-orange-999 hover:bg-green-600 sm:w-auto"
+                class="mx-auto w-full text-md transition duration-300 bg-secondary-500 hover:bg-green-600 sm:w-auto"
                 @click="displayDonationPopup=true"
               />
             </div>
@@ -383,13 +397,13 @@ const openCommentPopup = (comment: string) => {
       </div>
     </div>
     <div
-      v-if="pageDataDB?.Family?.acceptingDonations && !hasDonationDescription"
+      v-if="familyDonationsAvailable && !hasDonationDescription"
       class="flex justify-center px-4 pt-2 pb-5"
     >
       <ActionButton
         text="DONATE NOW"
         name="submit"
-        class="mx-auto w-full text-md transition duration-300 bg-orange-999 hover:bg-green-600 sm:w-auto"
+        class="mx-auto w-full text-md transition duration-300 bg-secondary-500 hover:bg-green-600 sm:w-auto"
         @click="displayDonationPopup=true"
       />
     </div>

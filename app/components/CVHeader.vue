@@ -69,7 +69,7 @@ async function handleLogout() {
 <template>
     <header class="cv-header w-full bg-white">
       <!-- Compact top bar (live site ~58px; we use ~36px) -->
-      <div class="cv-top-bar flex items-center justify-between gap-3 px-4 sm:px-6 bg-blue-999 text-white h-9">
+      <div class="cv-top-bar flex items-center justify-between gap-3 px-4 sm:px-6 bg-primary-500 text-white h-9">
         <div class="flex items-center gap-3 shrink-0">
           <a
             href="https://www.facebook.com/carsonsvillage/"
@@ -259,7 +259,7 @@ async function handleLogout() {
 .cv-top-btn {
   display: inline-block;
   background: #fff;
-  color: #cd6636;
+  color: var(--color-secondary-500);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -278,7 +278,7 @@ async function handleLogout() {
 
 .cv-donate-btn {
   display: inline-block;
-  background: #cd6636;
+  background: var(--color-secondary-500);
   color: #fff;
   font-size: 12px;
   font-weight: 700;

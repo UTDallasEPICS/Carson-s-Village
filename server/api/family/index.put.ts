@@ -4,6 +4,7 @@
 */
 import { Prisma } from "~~/prisma/generated/client";
 import { assertCanAddFamilyMember } from "~~/server/utils/familyMemberLimit";
+import { stripeConnectOnboardingStatusForAcceptingDonations } from "~~/server/utils/stripeConnectOnboarding";
 
 export default defineEventHandler(async event => {
   const session = await auth.api.getSession({
@@ -21,11 +22,15 @@ export default defineEventHandler(async event => {
   const { family_name, familyCuid, advocateCuid, acceptingDonations } = body
 
   if(user.role === "advocate" || user.role === "admin") {
+    const existingFamily = await prisma.family.findUnique({
+      where: { id: familyCuid as string },
+      select: {
+        advocateCuid: true,
+        stripeConnectOnboardingStatus: true,
+      },
+    })
+
     if (advocateCuid) {
-      const existingFamily = await prisma.family.findUnique({
-        where: { id: familyCuid as string },
-        select: { advocateCuid: true },
-      })
       const advocate = await prisma.user.findUnique({
         where: { id: advocateCuid as string },
         select: { id: true, isActive: true, role: true },
@@ -71,7 +76,15 @@ export default defineEventHandler(async event => {
           data: {
             family_name: family_name,
             advocateCuid: advocateCuid,
-            acceptingDonations: acceptingDonations
+            acceptingDonations: acceptingDonations,
+            ...(typeof acceptingDonations === 'boolean' && existingFamily
+              ? {
+                stripeConnectOnboardingStatus: stripeConnectOnboardingStatusForAcceptingDonations(
+                  acceptingDonations,
+                  existingFamily.stripeConnectOnboardingStatus,
+                ),
+              }
+              : {}),
           }
         });
         

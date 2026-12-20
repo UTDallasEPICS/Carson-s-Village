@@ -91,7 +91,7 @@ const submitComment = async () => {
     <div class="ml-4 pt-6 pr-5 flex items-center justify-center mt-6">
       <ActionButton
         text="Submit"
-        class="mx-auto text-md transition duration-300 bg-orange-999 hover:bg-green-600"
+        class="mx-auto text-md transition duration-300 bg-secondary-500 hover:bg-green-600"
         @click="submitComment"
       />
     </div>
