@@ -5,12 +5,6 @@ import { assertTextLimits } from '~~/server/utils/textLimits'
 
 const runtime = useRuntimeConfig()
 
-const betterAuthUrl = String(
-  runtime.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || '',
-)
-  .trim()
-  .replace(/\/+$/, '')
-
 /*
 *	/Page/cuid
 *	function:	POST
@@ -22,7 +16,8 @@ export default defineEventHandler(async event => {
   assertTextLimits(body, TEXT_LIMITS.donation)
 
   try {
-      
+    const betterAuthUrl = redirectOrigin(event)
+
     const page = await prisma.page.findFirst({
       where: {
         id: body.pageCuid
