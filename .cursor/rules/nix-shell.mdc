@@ -1,15 +1,32 @@
 ---
-description: Initializes the Nix development shell so the agent can use pnpm and npx
+description: Enter the Carson's Village Nix dev shell before any terminal command
 globs: *
 alwaysApply: true
 ---
-# NixOS Environment Initialization
+# Nix dev shell (required)
 
-This project relies on a Nix development shell to provide core tools like `pnpm`, `node`, and `npx`. They are not installed globally on this system.
+This machine does not provide `node`, `pnpm`, or `npx` globally. They exist only inside the Carson's Village Nix development shell.
 
-Whenever you need to execute a terminal command for the first time in a session, you MUST first enter the development shell by running:
-`source ~/.bashrc && dev carsons`
+## Before every shell command
 
-Wait for the shell prompt to change or load. Once you are inside the `dev carsons` shell, you can execute `pnpm`, `npx`, and other build commands normally. 
+You MUST enter the dev shell **before** running any terminal command in this repository (including `pnpm`, `npx`, `node`, `prisma`, builds, tests, and one-off scripts).
 
-If a command fails with "command not found: pnpm", you forgot to enter the Nix shell.
+1. Use an interactive bash session with `~/.bashrc` loaded. If `dev` is not found, run `source ~/.bashrc` first.
+2. Run: **`dev carsons`**
+3. Wait until the prompt shows `[Carson's Village]` (or the shell hook message). Only then run project commands.
+
+Do not assume a prior turn or session already entered the shell. Each new agent terminal session must run `dev carsons` again before commands.
+
+## Failure signal
+
+`command not found: pnpm` (or `node`) means you are outside the Nix shell. Stop, run `dev carsons`, retry.
+
+## Non-interactive automation
+
+When a single chained command is required and `dev carsons` cannot be used (it starts `nix develop` interactively), use the cached profile instead:
+
+```bash
+nix develop "$HOME/.nixos/devEnvs/carsons/profile" --command bash -c 'cd /path/to/Carson-s-Village && <your commands>'
+```
+
+Prefer `dev carsons` whenever the terminal is interactive.
