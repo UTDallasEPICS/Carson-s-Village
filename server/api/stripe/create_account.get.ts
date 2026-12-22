@@ -3,17 +3,13 @@ import {
   createStripeConnectOnboardingLink,
   familyNeedsStripeConnectOnboarding,
 } from '../../utils/stripeConnectOnboarding'
+import { loadPublicOrigins } from '#shared/utils/publicOrigins'
 
 const runtime = useRuntimeConfig()
 const stripe = new Stripe(runtime.STRIPE_SECRET)
 
-const betterAuthUrl = String(
-  runtime.BETTER_AUTH_URL || process.env.BETTER_AUTH_URL || '',
-)
-  .trim()
-  .replace(/\/+$/, '')
-
 export default defineEventHandler(async event => {
+  const betterAuthUrl = redirectOrigin(event)
   const session = await auth.api.getSession({
     headers: event.headers
   })
@@ -72,6 +68,13 @@ export default defineEventHandler(async event => {
         )
       }
       if (process.env.NODE_ENV === "production") {
+        const canonical = loadPublicOrigins().canonical
+        if (!canonical) {
+          throw createError({
+            statusCode: 500,
+            statusMessage: 'BETTER_AUTH_URL is required',
+          })
+        }
         const newStripeAccount = await stripe.accounts.create({
             capabilities: {
               card_payments: { requested: true },
@@ -89,7 +92,7 @@ export default defineEventHandler(async event => {
               support_phone: "(877) 789-0722",
               support_url: "carsonsvillage.org",
               name: "Carson's Village",
-              url: 'https://pages.carsonsvillage.org/PageList/' + user.familyId + '?fetch=family' //this sucks, route has role guards
+              url: `${canonical}/PageList/${user.familyId}?fetch=family` //this sucks, route has role guards
             },
             settings: {
               payments: {

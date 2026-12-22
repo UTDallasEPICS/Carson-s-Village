@@ -3,8 +3,26 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { emailOTP } from 'better-auth/plugins/email-otp';
 import { sendLogin } from '#server/utils/emails/sendLogin';
+import { allowedHosts, allowedOrigins, loadPublicOrigins } from '#shared/utils/publicOrigins';
+
+const loadedPublicOrigins = loadPublicOrigins();
+
+const authPublicOrigins =
+  loadedPublicOrigins.canonical === ''
+    ? {}
+    : {
+        baseURL: {
+          allowedHosts: allowedHosts(loadedPublicOrigins),
+          fallback: loadedPublicOrigins.canonical,
+          protocol: 'auto' as const,
+        },
+        trustedOrigins: allowedOrigins(loadedPublicOrigins),
+        advanced: { trustedProxyHeaders: true },
+      };
 
 export const auth = betterAuth({
+  ...authPublicOrigins,
+
   database: prismaAdapter(prisma, {
     provider: 'sqlite',
   }),
