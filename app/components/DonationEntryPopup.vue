@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { Page, PageDonation } from '@/types.d.ts'
 import { XMarkIcon } from '@heroicons/vue/24/outline'
+import { HeartIcon } from '@heroicons/vue/24/solid'
 
 const props = defineProps({
     displayDonationPopup: {
@@ -61,50 +62,65 @@ watch(() => props.displayDonationPopup, (isOpen) => {
     class="flex z-50 items-center justify-center fixed inset-0 bg-black/70 p-4"
     @click.self="$emit('update:displayDonationPopup', false)"
   >
-    <div class="relative m-0 w-full max-w-3xl place-content-center overflow-y-auto rounded-lg bg-white font-poppins shadow-lg max-h-[90vh] sm:py-3">
-      <button
-        type="button"
-        class="absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-        aria-label="Close"
-        @click="$emit('update:displayDonationPopup', false)"
-      >
-        <XMarkIcon
-          class="h-6 w-6"
-          aria-hidden="true"
-        />
-      </button>
-      <div
-        v-if="props.donation_goal_provided"
-        class="text-md text-center mx-4 my-3 sm:text-xl sm:my-6 tracking-[0.35px] font-semibold text-[#646464]"
-      >
-        {{ donationFormat(props.amount_raised) + " raised of " + donationFormat(props.donation_goal) + " goal" }}
-      </div>
-      <div class="py-4" />
-      <div
-        v-if="props.donation_goal_provided"
-        class="progress-bar overflow-hidden mx-4 h-7 rounded-full bg-[#b5b5b5]"
-      >
-        <CVProgress
-          :model-bar-width="donated_percentage"
-          class="text-xl"
+    <div class="relative m-0 w-full max-w-3xl overflow-y-auto rounded-xl bg-white font-poppins shadow-xl max-h-[90vh]">
+      <div class="flex items-start gap-4 border-b border-primary-200 bg-linear-to-r from-primary-200/60 to-primary-200/20 px-6 py-6 sm:px-10 sm:py-8">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-secondary-500 shadow-sm sm:h-12 sm:w-12">
+          <HeartIcon
+            class="h-6 w-6"
+            aria-hidden="true"
+          />
+        </div>
+        <div class="min-w-0 flex-1 self-center">
+          <h1 class="text-xl font-semibold tracking-[0.35px] text-primary-800 sm:text-2xl">
+            Make a Donation
+          </h1>
+          <p
+            v-if="isActive"
+            class="mt-1 text-sm text-gray-600 sm:text-base"
+          >
+            Thank you for supporting this family.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="-mt-1 -mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-primary-800 transition hover:bg-white/80"
+          aria-label="Close"
+          @click="$emit('update:displayDonationPopup', false)"
         >
-          {{ donated_percentage + "%" }}
-        </CVProgress>
+          <XMarkIcon
+            class="h-6 w-6"
+            aria-hidden="true"
+          />
+        </button>
       </div>
-      <div class="p-3 rounded bg-gray-50">
-        <h1 class="ml-4 pt-9 text-2xl text-gray-dark sm:text-3xl font-semibold tracking-[0.35px]">
-          Donor Information
-        </h1>
+      <div class="p-6 sm:p-10">
+        <div
+          v-if="props.donation_goal_provided"
+          class="mb-8"
+        >
+          <div class="text-md mb-3 text-center sm:text-xl tracking-[0.35px] font-semibold text-[#646464]">
+            {{ donationFormat(props.amount_raised) + " raised of " + donationFormat(props.donation_goal) + " goal" }}
+          </div>
+          <div class="progress-bar overflow-hidden h-7 rounded-full bg-[#b5b5b5]">
+            <CVProgress
+              :model-bar-width="donated_percentage"
+              class="text-xl"
+            >
+              {{ donated_percentage + "%" }}
+            </CVProgress>
+          </div>
+        </div>
+        <DonationEntry
+          v-if="isActive"
+          :page-cuid="pageCuid"
+          :family-cuid="familyCuid"
+        />
+        <img
+          v-else
+          src="/InActiveDonationForm.png"
+          class="mx-auto"
+        >
       </div>
-      <DonationEntry
-        v-if="isActive"
-        :page-cuid="pageCuid"
-        :family-cuid="familyCuid"
-      />
-      <img
-        v-else
-        src="/InActiveDonationForm.png"
-      >
     </div>
   </div>
 </template>

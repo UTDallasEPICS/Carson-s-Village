@@ -2,6 +2,7 @@
 import type { Page, PageDonation, User } from '@/types.d.ts'
 import { authClient } from '~/utils/auth-client';
 import { TEXT_LIMITS } from '#shared/utils/textLimits'
+import { isEmail } from 'class-validator'
 
 const { data } = await authClient.useSession(useFetch);
 const user = computed(() => data.value?.user || null)
@@ -35,6 +36,14 @@ const donationData = ref<PageDonation>({
     isAnonymous: false
 });
 
+const hasValidEmail = computed(() => isEmail((donationData.value.donorEmail ?? '').trim().toLowerCase()))
+// Remember the donor's choice while the email is invalid
+const newsletterOptIn = ref(true)
+const subscribeToNewsletter = computed({
+  get: () => hasValidEmail.value && newsletterOptIn.value,
+  set: (value: boolean) => { newsletterOptIn.value = value },
+})
+
 // convert displayAmount in dollars to real amount in cents (done for integration with stripe)
 watch(
   displayAmount,
@@ -48,16 +57,14 @@ const create_checkout_session = async () => {
       // Calculate stripe fee and add to amount
       donationData.value.amount += Math.ceil((donationData.value.amount * 0.029 + 30) / 0.971);
     } 
-    if(anonymous.value) {
-        donationData.value.donorFirstName = "anonymous"
-        donationData.value.donorLastName = ""
-    }
-
     // Create stripe checkout and redirect user to checkout
     const sessionUrl = await $fetch('/api/stripe/create_session', {
         method: 'POST',
         body: {
           ...donationData.value, 
+          isAnonymous: anonymous.value,
+          subscribeToNewsletter: subscribeToNewsletter.value,
+
         }
     });
     await navigateTo(sessionUrl as string,  { external: true } )
@@ -66,7 +73,7 @@ const create_checkout_session = async () => {
 
 <template>
   <form>
-    <div class="mx-4 pt-1 sm:py-2">
+    <div class="pt-1 sm:py-2">
       <CVInput
         id="first_name"
         v-model="donationData.donorFirstName"
@@ -76,7 +83,7 @@ const create_checkout_session = async () => {
         required="required"
       />
     </div>
-    <div class="mx-4 pt-1 sm:py-2">
+    <div class="pt-1 sm:py-2">
       <CVInput
         id="last_name"
         v-model="donationData.donorLastName"
@@ -86,7 +93,7 @@ const create_checkout_session = async () => {
         required="required"
       />
     </div>
-    <div class="mx-4 pt-1 sm:py-2">
+    <div class="pt-1 sm:py-2">
       <CVInput
         id="email"
         v-model="donationData.donorEmail"
@@ -95,7 +102,7 @@ const create_checkout_session = async () => {
         placeholder="Email"
       />
     </div>
-    <div class="mx-4 pt-4 flex">
+    <div class="pt-4 flex">
       <input
         id="anonymous"
         v-model="anonymous"
@@ -108,7 +115,7 @@ const create_checkout_session = async () => {
         class="sm:mt-0 tracking-[0.35px] mt-4 ml-4 text-md"
       >  Make this an anonymous donation</label>
     </div>
-    <div class="mx-4 pt-4 flex sm:py-2">
+    <div class="pt-4 flex sm:py-2">
       <CVTextArea
         id="comments"
         v-model="donationData.comments"
@@ -118,7 +125,7 @@ const create_checkout_session = async () => {
         placeholder="Comments"
       />
     </div>
-    <div class="mx-4 pt-4 sm:py-2">
+    <div class="pt-4 sm:py-2">
       <label
         for="donation_amount"
         class="mb-1 block text-sm font-semibold tracking-[0.35px] text-[#646464]"
@@ -142,9 +149,9 @@ const create_checkout_session = async () => {
     <img
       v-if="displayAmount < 5"
       src="/tooLowDonations.png"
-      class="h-[115px] w-[600px]"
+      class="h-[115px] w-[600px] max-w-full"
     >
-    <div class="mx-4 pt-4 sm:py-2">
+    <div class="pt-4 sm:py-2">
       <input
         id="fee_recovery"
         v-model="feeRecovery"
@@ -156,7 +163,24 @@ const create_checkout_session = async () => {
         class="sm:mt-0 tracking-[0.35px] mt-4 ml-4 text-md"
       > I'd like to help cover the transaction fees of ${{ (0.029 * displayAmount + 0.30).toFixed(2) }} for my donation. </label>
     </div>
-    <div class="mx-4 pt-6 flex items-center justify-center">
+    <div
+      class="pt-4 sm:py-2"
+      :class="{ 'opacity-50': !hasValidEmail }"
+    >
+      <input
+        id="subscribe_to_newsletter"
+        v-model="subscribeToNewsletter"
+        type="checkbox"
+        :disabled="!hasValidEmail"
+        class="sm:ml-1"
+        name="subscribe_to_newsletter"
+      >
+      <label
+        for="subscribe_to_newsletter"
+        class="sm:mt-0 tracking-[0.35px] mt-4 ml-4 text-md"
+      >I'd like to receive email updates from Carson's Village.</label>
+    </div>
+    <div class="pt-6 flex items-center justify-center">
       <ActionButton
         text="DONATE NOW"
         :disabled="displayAmount < 5"
