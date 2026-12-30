@@ -108,7 +108,7 @@ const isAdmin = computed(() => session.value?.user?.role === 'admin')
 // fetch stripe and constant contacts status in parallel so that user action can be taken if necessary
 const [
   { data: ccStatus, refresh: refreshCcStatus },
-  { data: stripeOnboardingStatus, error: stripeOnboardingError },
+  { data: stripeOnboardingStatus, refresh: refreshStripeStatus, error: stripeOnboardingError },
 ] = await Promise.all([
   useFetch(
     () => '/api/cc/status',
@@ -126,8 +126,12 @@ const [
   ),
 ])
 
-watch(isAdmin, (admin) => {
-  if (admin) {
+// watcher ensures that on login, ConstantContact and Stripe statuses are refetched 
+watch(() => session.value?.user, (user) => {
+  if (!!user?.familyId) {
+    refreshStripeStatus()
+  }
+  if (isAdmin.value) {
     refreshCcStatus()
   }
 })
@@ -136,7 +140,7 @@ const needsCcAuth = computed(() => isAdmin.value && ccStatus.value?.needsAuth ==
 
 watchEffect(() => {
   requireOnboarding.value =
-    !stripeOnboardingError.value && stripeOnboardingStatus.value?.needsOnboarding
+    !stripeOnboardingError.value && stripeOnboardingStatus.value?.needsOnboarding && stripeOnboardingUrl.value !== '/'
 })
 
 watch(requireOnboarding, async (needed) => {
