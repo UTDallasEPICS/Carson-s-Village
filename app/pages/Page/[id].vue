@@ -427,7 +427,7 @@ const openCommentPopup = (comment: string) => {
           </div>
         </div>
         <div
-          class="w-full min-w-0 grow text-base break-words text-gray-600 sm:text-xl"
+          class="w-full min-w-0 grow text-base break-words whitespace-pre-wrap text-gray-600 sm:text-xl"
           :class="{'border-l-2 border-green-500 pl-3': comment.comments.length}"
         >
           {{ comment.comments.length > 200 ? (comment.comments.substring(0, 200) + " ...") : comment.comments.substring(0, 200) }}
@@ -471,7 +471,7 @@ const openCommentPopup = (comment: string) => {
             {{ dateFormat(reply.date) }}
           </div>
         </div>
-        <div class="ml-1 border-l-2 border-green-500 pt-3 pb-3 pl-5 break-words">
+        <div class="ml-1 min-w-0 border-l-2 border-green-500 pt-3 pb-3 pl-5 break-words whitespace-pre-wrap">
           {{ reply.reply }}
         </div>
       </div>
