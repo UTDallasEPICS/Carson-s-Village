@@ -15,7 +15,7 @@ const exitCommentPoppup = () => {
 </script>
 
 <template>
-  <div class="container m-4 place-content-center font-poppins w-5/6 sm:m-auto sm:py-3">
+  <div class="w-full min-w-0 font-poppins sm:py-3">
     <div class="relative">
       <div class="absolute top-2.5 right-2.5">
         <button
@@ -27,7 +27,7 @@ const exitCommentPoppup = () => {
       </div>
     </div>
     <div class="pb-8" />
-    <div class="text-s text-center ml-4 my-3 sm:my-6 tracking-[0.35px] font-semibold text-[#646464]">
+    <div class="comment-text-wrap my-3 w-full whitespace-pre-wrap text-left text-base font-semibold tracking-[0.35px] text-[#646464] sm:my-6 sm:text-lg">
       {{ comment }}
     </div>
   </div>

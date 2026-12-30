@@ -157,7 +157,7 @@ const openCommentPopup = (comment: string) => {
     class="fixed inset-0 z-10 flex items-center justify-center bg-black/70 p-4"
     @click.self="commentModalOpen=false"
   >
-    <div class="mx-auto flex max-h-[85vh] w-full max-w-2xl overflow-y-auto bg-white p-2 sm:p-4">
+    <div class="mx-auto max-h-[85vh] w-full min-w-0 max-w-2xl overflow-x-hidden overflow-y-auto bg-white p-2 sm:p-4">
       <CommentPopup
         :comment="currentComment"
         @ExitComment="exitCommentPopup"
@@ -408,10 +408,10 @@ const openCommentPopup = (comment: string) => {
       />
     </div>
   </div>
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-4 text-left sm:px-6 lg:px-8">
+  <div class="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-1 overflow-x-hidden px-4 py-4 text-left sm:px-6 lg:px-8">
     <div
       v-if="comments?.length"
-      class="grid w-full grid-cols-1 gap-4 py-4 md:grid-cols-2"
+      class="grid w-full min-w-0 grid-cols-1 gap-4 py-4 md:grid-cols-2 md:[grid-template-columns:repeat(2,minmax(0,1fr))]"
     >
       <div
         v-for="(comment, i) in comments"
@@ -427,7 +427,7 @@ const openCommentPopup = (comment: string) => {
           </div>
         </div>
         <div
-          class="w-full min-w-0 grow text-base break-words text-gray-600 sm:text-xl"
+          class="comment-text-wrap w-full grow text-base whitespace-pre-wrap text-gray-600 sm:text-xl"
           :class="{'border-l-2 border-green-500 pl-3': comment.comments.length}"
         >
           {{ comment.comments.length > 200 ? (comment.comments.substring(0, 200) + " ...") : comment.comments.substring(0, 200) }}
@@ -461,7 +461,7 @@ const openCommentPopup = (comment: string) => {
       <div
         v-for="(reply,i) in replies.filter(item => !item.suspended)"
         :key="i"
-        class="p-2 bg-white rounded-lg mb-2 shadow-md pb-4"
+        class="mb-2 min-w-0 rounded-lg bg-white p-2 pb-4 shadow-md"
       >
         <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div class="ml-1 min-w-0 text-lg font-bold break-words">
@@ -471,7 +471,7 @@ const openCommentPopup = (comment: string) => {
             {{ dateFormat(reply.date) }}
           </div>
         </div>
-        <div class="ml-1 border-l-2 border-green-500 pt-3 pb-3 pl-5 break-words">
+        <div class="comment-text-wrap ml-1 border-l-2 border-green-500 pt-3 pb-3 pl-5 whitespace-pre-wrap">
           {{ reply.reply }}
         </div>
       </div>
