@@ -2,6 +2,7 @@ import Stripe from "stripe"
 import { isEmail } from 'class-validator';
 import { TEXT_LIMITS } from '#shared/utils/textLimits'
 import { assertTextLimits } from '~~/server/utils/textLimits'
+import { subscribeContact } from '#server/utils/constantContact'
 
 const runtime = useRuntimeConfig()
 
@@ -11,9 +12,29 @@ const runtime = useRuntimeConfig()
 *	submit donation details to the database and creates a stripe session
 */
 export default defineEventHandler(async event => {
-  const stripe = new Stripe(runtime.STRIPE_SECRET)
   const body = await readBody(event)
   assertTextLimits(body, TEXT_LIMITS.donation)
+
+  // Not awaited, so a failed or slow Constant Contact request cannot block checkout.
+  const newsletterEmail = typeof body?.donorEmail === 'string' ? body.donorEmail.trim().toLowerCase() : ''
+  if (body?.subscribeToNewsletter === true && newsletterEmail && isEmail(newsletterEmail)) {
+    const firstName = typeof body.donorFirstName === 'string' ? body.donorFirstName.trim() : ''
+    const lastName = typeof body.donorLastName === 'string' ? body.donorLastName.trim() : ''
+    subscribeContact({
+      email: newsletterEmail,
+      firstName: firstName || undefined,
+      lastName: lastName || undefined,
+    }).catch((e) => {
+      console.error('[stripe/create_session] newsletter subscription failed', e)
+    })
+  }
+
+  // Anonymity only affects the names recorded with the donation
+  const isAnonymous = body?.isAnonymous === true
+  const donorFirstName = isAnonymous ? 'anonymous' : body.donorFirstName
+  const donorLastName = isAnonymous ? '' : body.donorLastName
+
+  const stripe = new Stripe(runtime.STRIPE_SECRET)
 
   try {
     const betterAuthUrl = redirectOrigin(event)
@@ -50,8 +71,8 @@ export default defineEventHandler(async event => {
         target_pageCuid: body.pageCuid,
         target_first_name: page?.page_first_name,
         target_last_name: page?.page_last_name,
-        donor_first_name: body.donorFirstName,
-        donor_last_name: body.donorLastName,
+        donor_first_name: donorFirstName,
+        donor_last_name: donorLastName,
         donation_date: Date.now(),
         comments: body.comments,
       },
@@ -63,8 +84,8 @@ export default defineEventHandler(async event => {
           target_pageCuid: body.pageCuid,
           target_first_name: page?.page_first_name,
           target_last_name: page?.page_last_name,
-          donor_first_name: body.donorFirstName,
-          donor_last_name: body.donorLastName,
+          donor_first_name: donorFirstName,
+          donor_last_name: donorLastName,
           donor_email: isEmail(body.donorEmail) ? body.donorEmail : undefined,
           donation_date: Date.now(),
           comments: body.comments,

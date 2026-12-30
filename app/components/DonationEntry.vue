@@ -2,6 +2,7 @@
 import type { Page, PageDonation, User } from '@/types.d.ts'
 import { authClient } from '~/utils/auth-client';
 import { TEXT_LIMITS } from '#shared/utils/textLimits'
+import { isEmail } from 'class-validator'
 
 const { data } = await authClient.useSession(useFetch);
 const user = computed(() => data.value?.user || null)
@@ -35,6 +36,14 @@ const donationData = ref<PageDonation>({
     isAnonymous: false
 });
 
+const hasValidEmail = computed(() => isEmail((donationData.value.donorEmail ?? '').trim().toLowerCase()))
+// Remember the donor's choice while the email is invalid
+const newsletterOptIn = ref(true)
+const subscribeToNewsletter = computed({
+  get: () => hasValidEmail.value && newsletterOptIn.value,
+  set: (value: boolean) => { newsletterOptIn.value = value },
+})
+
 // convert displayAmount in dollars to real amount in cents (done for integration with stripe)
 watch(
   displayAmount,
@@ -48,16 +57,14 @@ const create_checkout_session = async () => {
       // Calculate stripe fee and add to amount
       donationData.value.amount += Math.ceil((donationData.value.amount * 0.029 + 30) / 0.971);
     } 
-    if(anonymous.value) {
-        donationData.value.donorFirstName = "anonymous"
-        donationData.value.donorLastName = ""
-    }
-
     // Create stripe checkout and redirect user to checkout
     const sessionUrl = await $fetch('/api/stripe/create_session', {
         method: 'POST',
         body: {
           ...donationData.value, 
+          isAnonymous: anonymous.value,
+          subscribeToNewsletter: subscribeToNewsletter.value,
+
         }
     });
     await navigateTo(sessionUrl as string,  { external: true } )
@@ -155,6 +162,23 @@ const create_checkout_session = async () => {
         for="fee_recovery"
         class="sm:mt-0 tracking-[0.35px] mt-4 ml-4 text-md"
       > I'd like to help cover the transaction fees of ${{ (0.029 * displayAmount + 0.30).toFixed(2) }} for my donation. </label>
+    </div>
+    <div
+      class="pt-4 sm:py-2"
+      :class="{ 'opacity-50': !hasValidEmail }"
+    >
+      <input
+        id="subscribe_to_newsletter"
+        v-model="subscribeToNewsletter"
+        type="checkbox"
+        :disabled="!hasValidEmail"
+        class="sm:ml-1"
+        name="subscribe_to_newsletter"
+      >
+      <label
+        for="subscribe_to_newsletter"
+        class="sm:mt-0 tracking-[0.35px] mt-4 ml-4 text-md"
+      >I'd like to receive email updates from Carson's Village.</label>
     </div>
     <div class="pt-6 flex items-center justify-center">
       <ActionButton
