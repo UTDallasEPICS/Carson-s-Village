@@ -10,3 +10,5 @@ node_modules
 dist
 *.diff
 /prisma/generated
+profile
+profile-*-link

@@ -27,6 +27,11 @@ export default defineNuxtConfig({
     STRIPE_WEBHOOK_SECRET: '',
     AWS_S3_BUCKET_NAME: '',
     EMAIL_SOURCE_ADDRESS: '',
+    BETTER_AUTH_URL: '',
+    ccClientId: '',
+    ccClientSecret: '',
+    ccRedirectUri: '',
+    ccListId: '',
   },
 
   build: {
