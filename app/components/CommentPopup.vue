@@ -27,7 +27,7 @@ const exitCommentPoppup = () => {
       </div>
     </div>
     <div class="pb-8" />
-    <div class="my-3 w-full min-w-0 break-words whitespace-pre-wrap text-left text-base font-semibold tracking-[0.35px] text-[#646464] sm:my-6 sm:text-lg">
+    <div class="comment-text-wrap my-3 w-full whitespace-pre-wrap text-left text-base font-semibold tracking-[0.35px] text-[#646464] sm:my-6 sm:text-lg">
       {{ comment }}
     </div>
   </div>
