@@ -162,11 +162,14 @@ model PageDonation {
   @@map("page_donations")
 }
 
-model CC_Token {
-  id            String    @id @default("0")
-  token         String
-  refresh_token String
-  date          DateTime  @default(now())
+model OAuthProviderToken {
+  provider     String   @id
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  updatedAt    DateTime @updatedAt
+
+  @@map("oauth_provider_token")
 }
 
 model Reply {

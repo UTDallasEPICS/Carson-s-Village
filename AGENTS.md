@@ -12,6 +12,10 @@ This document provides essential, non-obvious guidance for AI agents working in 
 - **Email**: AWS SES
 - **File Storage**: AWS S3
 
+## Nix dev shell (agents)
+
+On the maintainer's machine, `node` and `pnpm` are not on the global PATH. **Before any shell command** in this repo, ensure you enter the nix development shell. If a **profile** symlink exists at the root of this project run `nix develop ./profile`, if no symlink exists then run `nix develop --profile ./profile .` (from bash with `~/.bashrc` loaded). Wait for the `[Carson's Village]` prompt, then run commands.
+
 ## Local Development Setup
 
 1.  **Install Dependencies**: This project prefers `pnpm`.

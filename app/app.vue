@@ -18,35 +18,69 @@
   </div>
   <CVFooter />
 
-  <div
-    v-if="requireOnboarding && stripeOnboardingUrl && showStripeToast"
-    class="fixed bottom-4 right-4 z-50 w-[min(24rem,calc(100vw-2rem))] max-w-sm rounded-lg border border-red-400/50 bg-red-50 px-4 py-3 text-gray-dark shadow-lg"
-    role="status"
-  >
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex items-start gap-2">
-        <ExclamationTriangleIcon class="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-        <div>
-          <p class="font-poppins font-bold text-red-700">
-            Stripe setup needed
-          </p>
-          <p class="mt-1 text-sm text-red-700">
-            You need to set up Stripe.
-            <a
-              :href="stripeOnboardingUrl"
-              class="underline font-bold"
-            >Click here to continue</a>.
-          </p>
+  <div class="fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] max-w-sm flex-col gap-3">
+    <div
+      v-if="requireOnboarding && stripeOnboardingUrl && showStripeToast"
+      class="rounded-lg border border-red-400/50 bg-red-50 px-4 py-3 text-gray-dark shadow-lg"
+      role="status"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2">
+          <ExclamationTriangleIcon class="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <p class="font-poppins font-bold text-red-700">
+              Stripe setup needed
+            </p>
+            <p class="mt-1 text-sm text-red-700">
+              You need to set up Stripe.
+              <a
+                :href="stripeOnboardingUrl"
+                class="underline font-bold"
+              >Click here to continue</a>.
+            </p>
+          </div>
         </div>
+        <button
+          type="button"
+          class="shrink-0 text-red-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+          aria-label="Dismiss"
+          @click="showStripeToast = false"
+        >
+          ×
+        </button>
       </div>
-      <button
-        type="button"
-        class="shrink-0 text-red-700 transition hover:text-secondary-500 font-bold text-xl leading-none"
-        aria-label="Dismiss"
-        @click="showStripeToast = false"
-      >
-        ×
-      </button>
+    </div>
+
+    <div
+      v-if="needsCcAuth && showCcToast"
+      class="rounded-lg border border-red-400/50 bg-red-50 px-4 py-3 text-gray-dark shadow-lg"
+      role="status"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2">
+          <ExclamationTriangleIcon class="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+          <div>
+            <p class="font-poppins font-bold text-red-700">
+              Constant Contact setup needed
+            </p>
+            <p class="mt-1 text-sm text-red-700">
+              You need to connect Constant Contact.
+              <a
+                href="/api/cc/auth"
+                class="underline font-bold"
+              >Click here to continue</a>.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="shrink-0 text-red-700 transition hover:text-orange-999 font-bold text-xl leading-none"
+          aria-label="Dismiss"
+          @click="showCcToast = false"
+        >
+          ×
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -67,14 +101,38 @@ const layoutLoggedIn = computed(() => isHydrated.value && !!session.value)
 const requireOnboarding = ref(false)
 const showStripeToast = ref(true)
 const stripeOnboardingUrl = ref('')
+const showCcToast = ref(true)
 
-const { data: stripeOnboardingStatus, error: stripeOnboardingError } = await useFetch(
-  () => '/api/stripe/onboarding_status',
-  {
-    method: 'GET',
-    immediate: !!session.value?.user?.familyId,
-  },
-)
+const isAdmin = computed(() => session.value?.user?.role === 'admin')
+
+// fetch stripe and constant contacts status in parallel so that user action can be taken if necessary
+const [
+  { data: ccStatus, refresh: refreshCcStatus },
+  { data: stripeOnboardingStatus, error: stripeOnboardingError },
+] = await Promise.all([
+  useFetch(
+    () => '/api/cc/status',
+    {
+      method: 'GET',
+      immediate: isAdmin.value,
+    },
+  ),
+  useFetch(
+    () => '/api/stripe/onboarding_status',
+    {
+      method: 'GET',
+      immediate: !!session.value?.user?.familyId,
+    },
+  ),
+])
+
+watch(isAdmin, (admin) => {
+  if (admin) {
+    refreshCcStatus()
+  }
+})
+
+const needsCcAuth = computed(() => isAdmin.value && ccStatus.value?.needsAuth === true)
 
 watchEffect(() => {
   requireOnboarding.value =
